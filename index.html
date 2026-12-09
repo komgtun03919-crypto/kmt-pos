@@ -6,46 +6,929 @@
   <title>KMT POS System</title>
   <link rel="stylesheet" href="style.css" />
   <style>
-    .top-system-bar {
-      background: #0f172a;
-      color: #f8fafc;
-      padding: 6px 16px;
+    :root {
+      --bg-app: #eef2f7;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-hover: #f1f5f9;
+      --border-soft: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --success: #15803d;
+      --success-hover: #166534;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --warning: #b45309;
+      --warning-soft: #fffbeb;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-card: 0 2px 6px rgba(15, 23, 42, 0.04), 0 10px 24px rgba(15, 23, 42, 0.04);
+      --shadow-float: 0 18px 40px rgba(15, 23, 42, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Myanmar", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Entry Role Selection Overlay (Shown Every Time App Opens) */
+    #entryRoleOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 18, 32, 0.88);
+      backdrop-filter: blur(6px);
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .entry-role-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 28px 24px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: var(--shadow-float);
+      text-align: center;
+    }
+
+    .entry-role-title {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .entry-role-sub {
+      margin: 0 0 20px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .entry-choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .entry-choice-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 20px 12px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .entry-choice-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      transform: translateY(-2px);
+    }
+
+    .entry-choice-btn.staff-btn:hover {
+      border-color: var(--success);
+      background: #f0fdf4;
+      color: var(--success-hover);
+    }
+
+    .entry-choice-icon {
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .entry-password-box {
+      display: none;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-soft);
+      text-align: left;
+    }
+
+    .entry-password-box.show {
+      display: block;
+    }
+
+    .entry-password-box label {
+      display: block;
       font-size: 13px;
-      font-weight: bold;
-      letter-spacing: 0.3px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text-secondary);
+    }
+
+    .entry-password-box input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      font-size: 14px;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+    }
+
+    .entry-password-error {
+      color: var(--danger);
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-top: 6px;
+      display: none;
+    }
+
+    .entry-password-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .entry-password-actions button {
+      flex: 1;
+      padding: 10px;
+    }
+
+    .top-system-bar {
+      background: #0b1220;
+      color: #f8fafc;
+      padding: 7px 20px;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    #posApp > header {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-header-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-header-wrap h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .shop-logo-img {
+      width: 42px;
+      height: 42px;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #ffffff;
+      padding: 4px;
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-sm);
+      display: none;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.08s ease;
+    }
+
+    button:hover {
+      background: var(--bg-hover);
+      border-color: #94a3b8;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.16);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.2);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(21, 128, 61, 0.2);
+    }
+
+    .btn-success:hover {
+      background: var(--success-hover);
+      border-color: var(--success-hover);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.18);
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-hover);
+      border-color: var(--danger-hover);
+    }
+
+    .nav-shell {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 16px 20px 0;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .nav-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-weight: 600;
+      box-shadow: none;
+      white-space: nowrap;
+      flex: 1 0 auto;
+    }
+
+    .nav-tab:hover {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border-color: transparent;
+    }
+
+    .nav-tab.active {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(29, 78, 216, 0.28);
+    }
+
+    .layout {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 14px 20px 32px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.48fr) minmax(340px, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 940px) {
+      .layout {
+        grid-template-columns: 1fr;
+        padding: 14px 14px 28px;
+      }
+      .nav-shell {
+        padding: 14px 14px 0;
+      }
+      #posApp > header,
+      .top-system-bar {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .section-card {
+      max-width: 1380px;
+      margin: 14px auto 32px;
+      width: calc(100% - 40px);
+    }
+
+    @media (max-width: 940px) {
+      .section-card {
+        width: calc(100% - 28px);
+      }
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar input[type="search"],
+    .toolbar input[type="text"],
+    .toolbar select {
+      padding: 10px 13px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      font-size: 14px;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+    }
+
+    .toolbar input[type="search"] {
+      flex: 1 1 200px;
+      min-width: 180px;
+    }
+
+    .toolbar input[type="search"]:focus,
+    .toolbar input[type="text"]:focus,
+    .toolbar select:focus {
+      background: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 11px;
+    }
+
+    .pos-product-card {
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+    }
+
+    .pos-product-card:hover {
+      background: #ffffff;
+      border-color: #93c5fd;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.08);
+      transform: translateY(-1px);
+    }
+
+    .pos-product-card.low-stock {
+      border-color: #fcd34d;
+      background: #fffdf5;
+    }
+
+    .pos-product-card.out-of-stock {
+      opacity: 0.65;
+    }
+
+    .pos-product-name {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text-main);
+      line-height: 1.35;
+    }
+
+    .pos-product-price {
+      font-weight: 700;
+      font-size: 14.5px;
+      color: var(--accent);
+    }
+
+    .pos-product-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .stock-pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .stock-pill.low {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .stock-pill.empty {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .pos-card-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .cart-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 310px;
+      overflow-y: auto;
+      margin-bottom: 14px;
+      padding-right: 2px;
+    }
+
+    .cart-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 11px;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      flex-wrap: wrap;
+    }
+
+    .cart-qty-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .cart-qty-badge {
+      min-width: 24px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .pay-method-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin: 4px 0 8px;
+    }
+
+    .pay-method-btn {
+      padding: 8px 8px;
+      font-size: 12.5px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+    }
+
+    .pay-method-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-hover);
+      font-weight: 700;
+    }
+
+    .credit-customer-box {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 4px;
+      gap: 8px;
+      flex-direction: column;
+    }
+
+    .credit-customer-box.show {
+      display: flex;
+    }
+
+    .credit-customer-box input {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid #f59e0b;
+      border-radius: 8px;
+      background: #ffffff;
+      font-size: 13px;
+    }
+
+    .summary {
+      border-top: 1px dashed var(--border-strong);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .summary-row strong {
+      color: var(--text-main);
+    }
+
+    .summary-row input {
+      padding: 6px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+    }
+
+    .summary-row.total {
+      margin-top: 4px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-soft);
+      font-size: 17.5px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .cart-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .cart-buttons button {
+      flex: 1;
+      padding: 11px 14px;
+      font-size: 14px;
+      border-radius: 10px;
+    }
+
+    .badge-role {
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      font-weight: 700;
+      border: 1px solid #bfdbfe;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .status-paid {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .status-credit {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .status-void {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .alert-banner {
+      background: var(--warning-soft);
+      border: 1px solid #fcd34d;
+      color: #78350f;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .alert-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .alert-chip {
+      background: #ffffff;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .kpi-label {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .kpi-value.accent {
+      color: var(--accent);
+    }
+
+    .kpi-value.success {
+      color: var(--success);
+    }
+
+    .kpi-value.warning {
+      color: var(--warning);
+    }
+
+    .sub-section-title {
+      margin: 18px 0 8px;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      background: var(--bg-surface);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .history-table th,
+    .history-table td {
+      border: 1px solid var(--border-soft);
+      padding: 9px 11px;
+      text-align: left;
+      font-size: 13px;
+      vertical-align: top;
+    }
+
+    .history-table th {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .history-table tbody tr:hover td {
+      background: #f8faff;
+    }
+
+    .action-cell-group {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .role-select {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      font-size: 13px;
+      font-weight: 500;
+      background: #ffffff;
+      color: var(--text-main);
+    }
+
+    .cashier-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: var(--bg-subtle);
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      font-size: 13px;
+    }
+
+    .cashier-box input {
+      padding: 6px 9px;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      font-size: 13px;
+      flex: 1;
+      min-width: 120px;
+      background: #ffffff;
+    }
+
+    .receipt-shop-header {
+      text-align: center;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed #94a3b8;
+    }
+
+    .receipt-shop-logo {
+      max-width: 72px;
+      max-height: 56px;
+      object-fit: contain;
+      display: none;
+      margin: 0 auto 4px;
+    }
+
+    .receipt-shop-name {
+      font-size: 16px;
+      font-weight: bold;
+      margin: 0;
+    }
+
+    .receipt-cashier-line {
+      margin: 6px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed #94a3b8;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .history-cashier-tag {
+      display: inline-block;
+      margin-top: 5px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .shop-settings-panel {
+      display: none;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 4px;
+    }
+
+    .shop-settings-row {
+      display: flex;
+      flex-direction: column;
       gap: 8px;
     }
-    .nav-tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-    .nav-tab.active { background: #2563eb; color: #fff; }
-    .badge-role { padding: 4px 10px; border-radius: 999px; font-size: 12px; background: #e2e8f0; color: #0f172a; font-weight: bold; }
-    .history-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-    .history-table th, .history-table td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; font-size: 14px; }
-    .role-select { padding: 6px 8px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 13px; background: #fff; }
-    .cashier-box { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; background: #f8fafc; padding: 8px 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 13px; }
-    .cashier-box input { padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 13px; flex: 1; min-width: 120px; }
-    .brand-header-wrap { display: flex; align-items: center; gap: 10px; }
-    .shop-logo-img { width: 38px; height: 38px; object-fit: contain; border-radius: 6px; background: #fff; padding: 2px; border: 1px solid #cbd5e1; display: none; }
-    .receipt-shop-header { text-align: center; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px dashed #94a3b8; }
-    .receipt-shop-logo { max-width: 72px; max-height: 56px; object-fit: contain; display: none; margin: 0 auto 4px; }
-    .receipt-shop-name { font-size: 16px; font-weight: bold; margin: 0; }
-    .receipt-cashier-line { margin: 6px 0 10px; padding-bottom: 6px; border-bottom: 1px dashed #94a3b8; font-size: 13px; font-weight: bold; }
-    .history-cashier-tag { display: inline-block; margin-top: 4px; padding: 2px 7px; border-radius: 4px; background: #eff6ff; color: #1d4ed8; font-size: 12px; font-weight: bold; }
-    .shop-settings-panel { display: none; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; margin-top: 10px; }
-    .shop-settings-row { display: flex; flex-direction: column; gap: 8px; }
-    .shop-settings-row input[type="text"] { padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; width: 100%; box-sizing: border-box; }
-    .purchase-form-box { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin-bottom: 16px; }
+
+    .shop-settings-row input[type="text"] {
+      padding: 7px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      width: 100%;
+      box-sizing: border-box;
+      background: #ffffff;
+    }
+
+    .purchase-form-box {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: end;
+      margin-bottom: 16px;
+      padding: 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+    }
+
+    .purchase-form-box input {
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: #ffffff;
+      font-size: 13px;
+    }
+
     .drawer-backdrop {
       display: none;
       position: fixed;
       inset: 0;
       background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(2px);
       z-index: 999;
     }
-    .drawer-backdrop.open { display: block; }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
     .side-drawer {
       position: fixed;
       top: 0;
@@ -53,281 +936,196 @@
       width: 340px;
       max-width: 90vw;
       height: 100vh;
-      background: #ffffff;
-      box-shadow: -6px 0 24px rgba(0, 0, 0, 0.16);
+      background: var(--bg-surface);
+      box-shadow: var(--shadow-float);
       z-index: 1000;
-      padding: 16px;
+      padding: 18px;
       overflow-y: auto;
-      transition: right 0.22s ease;
+      transition: right 0.22s cubic-bezier(0.22, 1, 0.36, 1);
       box-sizing: border-box;
+      border-left: 1px solid var(--border-soft);
     }
-    .side-drawer.open { right: 0; }
+
+    .side-drawer.open {
+      right: 0;
+    }
+
     .drawer-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-bottom: 10px;
+      padding-bottom: 12px;
       margin-bottom: 14px;
-      border-bottom: 1px solid #e2e8f0;
+      border-bottom: 1px solid var(--border-soft);
     }
+
     .drawer-section {
       display: flex;
       flex-direction: column;
       gap: 8px;
       margin-bottom: 14px;
       padding-bottom: 12px;
-      border-bottom: 1px solid #f1f5f9;
+      border-bottom: 1px solid var(--border-soft);
     }
+
     .drawer-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
+
     .drawer-section button,
     .shop-settings-row button {
       width: 100%;
       text-align: left;
+      justify-content: flex-start;
     }
-    body.staff-mode .owner-only { display: none !important; }
-    #entryRoleDialog {
+
+    .modal-backdrop {
+      display: none;
       position: fixed;
       inset: 0;
-      z-index: 99999;
-      display: flex;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(2px);
+      z-index: 1100;
       align-items: center;
       justify-content: center;
-      padding: 18px;
-      background: linear-gradient(135deg, rgba(15, 23, 42, 0.85), rgba(30, 58, 138, 0.82));
-      backdrop-filter: blur(6px);
+      padding: 16px;
     }
-    #entryRoleDialog.is-hidden {
-      display: none;
+
+    .modal-backdrop.open {
+      display: flex;
     }
-    .role-dialog-box {
+
+    .modal {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 22px;
       width: 100%;
-      max-width: 390px;
-      background: #ffffff;
-      border-radius: 20px;
-      padding: 24px 20px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
-      text-align: center;
-      border: 1px solid #e2e8f0;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-float);
     }
-    .role-dialog-top-icon {
-      width: 58px;
-      height: 58px;
-      margin: 0 auto 12px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, #eff6ff, #dbeafe);
-      color: #1d4ed8;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.16);
+
+    .form-group {
+      margin-bottom: 12px;
     }
-    .role-dialog-title {
-      margin: 0 0 6px;
-      font-size: 19px;
-      font-weight: 800;
-      color: #0f172a;
-    }
-    .role-dialog-desc {
-      margin: 0 0 18px;
-      font-size: 13.5px;
-      color: #475569;
-      line-height: 1.5;
-    }
-    .role-choice-list {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-    .role-choice-card {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      width: 100%;
-      padding: 14px 16px;
-      border-radius: 14px;
-      cursor: pointer;
-      text-align: left;
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
-    }
-    .role-choice-card:active {
-      transform: scale(0.98);
-    }
-    .role-card-owner {
-      background: linear-gradient(135deg, #1d4ed8, #2563eb);
-      color: #ffffff;
-      border: none;
-      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.28);
-    }
-    .role-card-staff {
-      background: linear-gradient(135deg, #f8fafc, #e2e8f0);
-      color: #0f172a;
-      border: 1.5px solid #cbd5e1;
-      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
-    }
-    .role-icon-badge {
-      width: 46px;
-      height: 46px;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .role-card-owner .role-icon-badge {
-      background: rgba(255, 255, 255, 0.2);
-      color: #ffffff;
-    }
-    .role-card-staff .role-icon-badge {
-      background: #0ea5e9;
-      color: #ffffff;
-    }
-    .role-text-group {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .role-name-main {
-      font-size: 16px;
-      font-weight: 700;
-      line-height: 1.25;
-    }
-    .role-name-sub {
-      font-size: 12.5px;
-      opacity: 0.9;
-    }
-    .owner-pin-box {
-      margin-top: 14px;
-      padding: 14px;
-      border-radius: 14px;
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      text-align: left;
-    }
-    .owner-pin-box.is-hidden {
-      display: none;
-    }
-    .owner-pin-label {
+
+    .form-group label {
       display: block;
       font-size: 13px;
-      font-weight: 700;
-      color: #0f172a;
-      margin-bottom: 8px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text-secondary);
     }
-    .owner-pin-input-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-    .owner-pin-input {
+
+    .form-group input,
+    .form-group select {
       width: 100%;
-      padding: 10px 42px 10px 12px;
-      border-radius: 10px;
-      border: 1px solid #94a3b8;
-      font-size: 15px;
-      background: #ffffff;
-      color: #0f172a;
-      box-sizing: border-box;
-    }
-    .owner-pin-eye-btn {
-      position: absolute;
-      right: 6px;
-      background: transparent;
-      border: none;
-      color: #475569;
-      width: 34px;
-      height: 34px;
+      padding: 9px 11px;
+      border: 1px solid var(--border-strong);
       border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
+      font-size: 14px;
+      background: var(--bg-subtle);
+      color: var(--text-main);
     }
-    .owner-pin-error {
-      margin: 6px 0 0;
-      font-size: 12px;
-      color: #dc2626;
-      min-height: 16px;
+
+    .form-group input:focus,
+    .form-group select:focus {
+      background: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
     }
-    .owner-pin-actions {
+
+    .modal-footer {
       display: flex;
+      justify-content: flex-end;
       gap: 8px;
-      margin-top: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
     }
-    .owner-pin-actions button {
-      flex: 1;
-      padding: 9px 12px;
-      border-radius: 10px;
+
+    .receipt-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0;
       font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
+    }
+
+    .receipt-table th,
+    .receipt-table td {
+      border-bottom: 1px dashed #cbd5e1;
+      padding: 6px 4px;
+      text-align: left;
+    }
+
+    .receipt-table th:last-child,
+    .receipt-table td:last-child {
+      text-align: right;
+    }
+
+    body.staff-mode .owner-only {
+      display: none !important;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff;
+      }
+      .modal-backdrop {
+        position: static;
+        background: none;
+        padding: 0;
+      }
+      .modal {
+        box-shadow: none;
+        border: none;
+        max-width: 100%;
+      }
     }
   </style>
 </head>
 <body>
-  <div id="entryRoleDialog" role="dialog" aria-modal="true" aria-labelledby="entryRoleDialogTitle">
-    <div class="role-dialog-box">
-      <div class="role-dialog-top-icon" aria-hidden="true">
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-          <polyline points="9 22 9 12 15 12 15 22"></polyline>
-        </svg>
-      </div>
-      <h2 id="entryRoleDialogTitle" class="role-dialog-title">အသုံးပြုမည့် အခန်းကဏ္ဍ ရွေးချယ်ပါ</h2>
-      <p class="role-dialog-desc">ဆိုင်ရှင် သို့မဟုတ် ဝန်ထမ်းကို ရွေးချယ်ပြီးမှ POS စနစ်ထဲ ဝင်ရောက်ပါ။</p>
-      <div class="role-choice-list">
-        <button type="button" id="btnDialogOwner" class="role-choice-card role-card-owner">
-          <span class="role-icon-badge" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l7.1-1.01L12 2z"></path>
-            </svg>
-          </span>
-          <span class="role-text-group">
-            <span class="role-name-main">ဆိုင်ရှင် (Owner)</span>
-            <span class="role-name-sub">စီမံခန့်ခွဲမှု၊ အဝယ်စာရင်းနှင့် ဆိုင်ပြင်ဆင်မှု</span>
-          </span>
+  <!-- Initial Role Selection Screen (Shown Every Time App Opens) -->
+  <div id="entryRoleOverlay" class="no-print">
+    <div class="entry-role-card">
+      <h2 id="entryShopTitle" class="entry-role-title">KMT POS System</h2>
+      <p class="entry-role-sub">အသုံးပြုမည့်သူ အမျိုးအစားကို ရွေးချယ်ပါ</p>
+
+      <div class="entry-choice-grid">
+        <button type="button" class="entry-choice-btn" onclick="selectEntryOwner()">
+          <span class="entry-choice-icon">👑</span>
+          <span>ပိုင်ရှင် (Owner)</span>
         </button>
-        <button type="button" id="btnDialogStaff" class="role-choice-card role-card-staff">
-          <span class="role-icon-badge" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-              <circle cx="12" cy="7" r="4"></circle>
-            </svg>
-          </span>
-          <span class="role-text-group">
-            <span class="role-name-main">ဝန်ထမ်း (Staff)</span>
-            <span class="role-name-sub">အရောင်းစာရင်းနှင့် ဘောက်ချာထုတ်ခြင်း</span>
-          </span>
+        <button type="button" class="entry-choice-btn staff-btn" onclick="enterAsStaff()">
+          <span class="entry-choice-icon">🧑‍💼</span>
+          <span>ဝန်ထမ်း (Staff)</span>
         </button>
       </div>
 
-      <div id="ownerPinBox" class="owner-pin-box is-hidden">
-        <label for="entryOwnerPinInput" class="owner-pin-label">ဆိုင်ရှင် (Owner) Password / PIN ရိုက်ထည့်ပါ</label>
-        <div class="owner-pin-input-wrap">
-          <input type="password" id="entryOwnerPinInput" class="owner-pin-input" placeholder="Password / PIN" autocomplete="off" />
-          <button type="button" id="btnToggleOwnerPinEye" class="owner-pin-eye-btn" aria-label="Password ပြရန်/ဖွက်ရန်">
-            <svg id="iconPinEye" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-              <circle cx="12" cy="12" r="3"></circle>
-            </svg>
-          </button>
-        </div>
-        <p id="entryOwnerPinError" class="owner-pin-error"></p>
-        <div class="owner-pin-actions">
-          <button type="button" id="btnCancelOwnerPin">မလုပ်တော့ပါ</button>
-          <button type="button" id="btnConfirmOwnerPin" class="btn-primary">ဝင်မည်</button>
+      <div id="entryOwnerPwdBox" class="entry-password-box">
+        <label for="entryOwnerPwdInput">ပိုင်ရှင် Password ရိုက်ထည့်ပါ (စာလုံး / ဂဏန်း)</label>
+        <input type="password" id="entryOwnerPwdInput" placeholder="Password ရိုက်ထည့်ပါ..." onkeydown="if(event.key==='Enter') confirmEntryOwner();" />
+        <div id="entryOwnerPwdError" class="entry-password-error">Password မှားယွင်းနေပါသည်။ ထပ်မံကြိုးစားပါ။</div>
+        <div class="entry-password-actions">
+          <button type="button" onclick="cancelEntryOwner()">မလုပ်တော့ပါ</button>
+          <button type="button" class="btn-primary" onclick="confirmEntryOwner()">ဝင်မည်</button>
         </div>
       </div>
     </div>
   </div>
+
   <div id="topSystemBar" class="top-system-bar no-print">
     <span>KMT POS System</span>
     <span id="cloudAccountBanner" style="font-size: 12px; font-weight: normal; color: #cbd5e1;">Local Mode</span>
   </div>
+
   <div id="posApp" style="display: block;">
     <header class="no-print">
       <div class="brand-header-wrap">
@@ -335,19 +1133,22 @@
         <h1 id="headerShopName">ဆိုင်အမည်</h1>
       </div>
       <div class="header-actions" style="display:flex; gap:8px; align-items:center;">
-        <button id="btnQuickLogin" class="btn-primary" onclick="googleLoginPos()">Google Login</button>
-        <button id="btnOpenDrawer" onclick="toggleDrawer(true)">☰ စီမံခန့်ခွဲရန်</button>
+        <button type="button" id="btnQuickLogin" class="btn-primary" onclick="handleHeaderAuthClick()">Google Login</button>
+        <button type="button" id="btnOpenDrawer" onclick="toggleDrawer(true)">☰ စီမံခန့်ခွဲရန်</button>
       </div>
     </header>
+
     <div id="drawerBackdrop" class="drawer-backdrop no-print" onclick="toggleDrawer(false)"></div>
     <aside id="controlDrawer" class="side-drawer no-print" aria-label="Control Drawer">
       <div class="drawer-head">
         <strong>စီမံခန့်ခွဲမှု Drawer</strong>
-        <button onclick="toggleDrawer(false)">✕ ပိတ်မည်</button>
+        <button type="button" onclick="toggleDrawer(false)">✕ ပိတ်မည်</button>
       </div>
+
       <div id="firebaseAuthSection" class="drawer-section">
-        <button class="btn-primary" onclick="googleLoginPos()">Google ဖြင့် Login ဝင်မည်</button>
+        <button type="button" class="btn-primary" onclick="handleDrawerAuthClick()">Google ဖြင့် Login ဝင်မည်</button>
       </div>
+
       <div class="drawer-section">
         <div class="drawer-row">
           <span id="userBadge" class="badge-role">ပိုင်ရှင် (Owner)</span>
@@ -357,8 +1158,9 @@
           <option value="owner">ပိုင်ရှင် (Owner)</option>
           <option value="staff">ဝန်ထမ်း (Staff)</option>
         </select>
-        <button id="btnRoleToggle" class="btn-danger" onclick="switchRoleWithPin()">ဝန်ထမ်းသို့ပြောင်းမည်</button>
+        <button type="button" id="btnRoleToggle" class="btn-danger" onclick="switchRoleWithPin()">ဝန်ထမ်းသို့ပြောင်းမည်</button>
       </div>
+
       <div class="drawer-section">
         <div class="cashier-box" title="ဘောက်ချာတွင် ထည့်မည့် ရောင်းသူဝန်ထမ်းအမည်">
           <span>ရောင်းသူ:</span>
@@ -372,8 +1174,9 @@
           <input type="text" id="cashierNameInput" placeholder="အမည်ရိုက်ထည့်ရန်" oninput="updateCashierName(this.value)" />
         </div>
       </div>
+
       <div class="drawer-section owner-only">
-        <button id="btnShopSettings" onclick="toggleShopSettings()">ဆိုင်ပြင်ဆင်မည်</button>
+        <button type="button" id="btnShopSettings" onclick="toggleShopSettings()">ဆိုင်ပြင်ဆင်မည်</button>
         <div id="shopSettingsPanel" class="shop-settings-panel">
           <div class="shop-settings-row">
             <strong>ဆိုင်အမည်နှင့် Logo:</strong>
@@ -381,39 +1184,52 @@
             <label style="font-size: 13px;">Logo ရွေးရန်:
               <input type="file" id="shopLogoInput" accept="image/*" onchange="handleShopLogoUpload(event)" />
             </label>
-            <button onclick="removeShopLogo()">Logo ဖျက်မည်</button>
-            <button onclick="toggleShopSettings()">ပိတ်မည်</button>
+            <button type="button" onclick="removeShopLogo()">Logo ဖျက်မည်</button>
+            <button type="button" onclick="toggleShopSettings()">ပိတ်မည်</button>
           </div>
         </div>
-        <button id="btnAddProduct" class="btn-primary" onclick="openProductModal(); toggleDrawer(false);">+ ပစ္စည်းထည့်မည်</button>
-        <button id="btnChangePin" onclick="changeOwnerPin()">PIN ပြောင်းမည်</button>
-        <button id="btnRefreshCloud" onclick="syncAllFromCloud()">Cloud နှင့် ချိတ်ဆက်သိမ်းမည်</button>
-        <button id="btnExportData" onclick="exportData()">Backup (JSON)</button>
-        <button id="btnRestoreData" onclick="document.getElementById('importFile').click()">Restore</button>
+
+        <button type="button" id="btnAddProduct" class="btn-primary" onclick="openProductModal(); toggleDrawer(false);">+ ပစ္စည်းထည့်မည်</button>
+        <button type="button" id="btnChangePin" onclick="changeOwnerPin()">Password ပြောင်းမည်</button>
+        <button type="button" id="btnRefreshCloud" onclick="syncAllFromCloud()">Cloud နှင့် ချိတ်ဆက်သိမ်းမည်</button>
+        <button type="button" id="btnExportData" onclick="exportData()">Backup (JSON)</button>
+        <button type="button" id="btnRestoreData" onclick="document.getElementById('importFile').click()">Restore</button>
         <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
       </div>
     </aside>
-    <div class="no-print" style="padding: 12px 16px 0;">
-      <div class="nav-tabs">
-        <button id="tabPos" class="nav-tab active" onclick="switchTab('pos')">အရောင်း (POS)</button>
-        <button id="tabSales" class="nav-tab" onclick="switchTab('sales')">ဘောက်ချာစာရင်း</button>
-        <button id="tabPurchase" class="nav-tab owner-only" onclick="switchTab('purchase')" style="display:inline-block;">အဝယ်စာရင်း (Owner)</button>
+
+    <!-- 4 Main Tabs -->
+    <div class="nav-shell no-print">
+      <div class="nav-tabs" role="tablist">
+        <button type="button" id="tabPos" class="nav-tab active" onclick="switchTab('pos')">အရောင်း (POS)</button>
+        <button type="button" id="tabStock" class="nav-tab" onclick="switchTab('stock')">ပစ္စည်းနှင့် အဝယ် (Stock &amp; Purchase)</button>
+        <button type="button" id="tabVouchers" class="nav-tab" onclick="switchTab('vouchers')">ဘောက်ချာနှင့် အကြွေး (Vouchers &amp; Credit)</button>
+        <button type="button" id="tabReports" class="nav-tab" onclick="switchTab('reports')">အစီရင်ခံစာ (Reports)</button>
       </div>
     </div>
+
+    <!-- Tab 1: အရောင်း (POS) -->
     <main id="viewPos" class="layout no-print">
       <section class="panel">
+        <div id="posLowStockBanner" class="alert-banner" style="display:none;"></div>
         <div class="toolbar">
           <input type="search" id="searchInput" placeholder="ပစ္စည်းအမည် ရှာရန်..." oninput="renderProducts()" />
         </div>
         <div id="productsGrid" class="products-grid"></div>
       </section>
+
       <section class="panel">
-        <h2 style="margin: 0 0 12px; font-size: 18px;">ဝယ်ယူသည့်စာရင်း</h2>
+        <h2 style="margin: 0 0 12px; font-size: 18px; font-weight: 700;">ဝယ်ယူသည့်စာရင်း</h2>
         <div id="cartList" class="cart-list"></div>
+
         <div class="summary">
           <div class="summary-row">
             <span>ပစ္စည်းတန်ဖိုး (Subtotal)</span>
             <strong id="subtotalText">0 Ks</strong>
+          </div>
+          <div class="summary-row">
+            <label for="discountInput">လျှော့ဈေး (Discount Ks)</label>
+            <input type="number" id="discountInput" value="0" min="0" step="100" style="width: 120px; text-align: right;" oninput="renderCart()" />
           </div>
           <div class="summary-row">
             <label for="taxInput">အခွန် (Tax %)</label>
@@ -421,12 +1237,27 @@
           </div>
           <div class="summary-row">
             <span>အခွန်ငွေ (Tax Amount)</span>
-            <span id="taxAmountText">0 Ks</strong>
+            <span id="taxAmountText">0 Ks</span>
           </div>
           <div class="summary-row total">
             <span>ကျသင့်ငွေစုစုပေါင်း (Total)</span>
-            <span id="totalText">0 Ks</strong>
+            <span id="totalText">0 Ks</span>
           </div>
+
+          <div class="form-group" style="margin: 4px 0 0;">
+            <label>ငွေရှင်းစနစ် (Payment Method)</label>
+            <div class="pay-method-group">
+              <button type="button" id="payBtnCash" class="pay-method-btn active" onclick="setPaymentMethod('Cash')">Cash</button>
+              <button type="button" id="payBtnTransfer" class="pay-method-btn" onclick="setPaymentMethod('KBZPay-Bank')">KBZPay-Bank</button>
+              <button type="button" id="payBtnCredit" class="pay-method-btn" onclick="setPaymentMethod('Credit')">Credit (အကြွေး)</button>
+            </div>
+          </div>
+
+          <div id="creditCustomerBox" class="credit-customer-box">
+            <label for="creditCustomerName" style="margin:0; font-size:12.5px; font-weight:700; color:#92400e;">အကြွေးဝယ်ယူသူ အမည် / ဖုန်း</label>
+            <input type="text" id="creditCustomerName" placeholder="ဥပမာ - ကိုမင်းမင်း (09...)" />
+          </div>
+
           <div class="summary-row">
             <label for="paidInput">ပေးငွေ (Cash Received)</label>
             <input type="number" id="paidInput" value="0" min="0" step="100" style="width: 130px; text-align: right;" oninput="renderCart()" />
@@ -435,52 +1266,81 @@
             <span>ပြန်အမ်းငွေ (Change)</span>
             <strong id="changeText">0 Ks</strong>
           </div>
+          <div class="summary-row" id="creditDueRow" style="display:none;">
+            <span>ကျန်ရှိအကြွေး (Credit Due)</span>
+            <strong id="creditDueText" style="color:#b45309;">0 Ks</strong>
+          </div>
         </div>
+
         <div class="cart-buttons">
-          <button class="btn-danger" onclick="clearCart()">စာရင်းရှင်းမည်</button>
-          <button class="btn-success" onclick="openReceiptModal()">ဘောက်ချာထုတ်မည်</button>
+          <button type="button" class="btn-danger" onclick="clearCart()">စာရင်းရှင်းမည်</button>
+          <button type="button" class="btn-success" onclick="openReceiptModal()">ဘောက်ချာထုတ်မည်</button>
         </div>
       </section>
     </main>
-    <section id="viewSales" class="panel no-print" style="display: none; margin: 16px;">
-      <h2 style="margin-top: 0;">သိမ်းဆည်းထားသော ဘောက်ချာစာရင်း</h2>
-      <div style="overflow-x: auto;">
-        <table class="history-table">
-          <thead>
-            <tr>
-              <th>ဘောက်ချာနံပါတ်</th>
-              <th>ရက်စွဲ/အချိန်</th>
-              <th>ပစ္စည်းများ</th>
-              <th>စုစုပေါင်း</th>
-              <th>လုပ်ဆောင်ချက်</th>
-            </tr>
-          </thead>
-          <tbody id="salesHistoryBody"></tbody>
-        </table>
+
+    <!-- Tab 2: ပစ္စည်းနှင့် အဝယ် (Stock & Purchase) -->
+    <section id="viewStock" class="panel section-card no-print" style="display: none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <h2 style="margin: 0; font-size: 18px; font-weight: 700;">ပစ္စည်းလက်ကျန်နှင့် အဝယ်စာရင်း (Stock &amp; Purchase)</h2>
+        <button type="button" class="btn-primary owner-only" onclick="openProductModal()">+ ပစ္စည်းအသစ်ထည့်မည်</button>
       </div>
-    </section>
-    <section id="viewPurchase" class="panel no-print owner-only" style="display: none; margin: 16px;">
-      <h2 style="margin-top: 0;">အဝယ်စာရင်း / လက်ကျန်ထည့်သွင်းခြင်း (Owner သာ)</h2>
-      <div id="purchaseOwnerOnlyBox" class="purchase-form-box">
+
+      <div id="stockLowAlertBox" class="alert-banner" style="display:none;"></div>
+
+      <div id="purchaseOwnerOnlyBox" class="purchase-form-box owner-only">
         <div class="form-group" style="margin: 0;">
           <label for="purchaseProductSelect">ပစ္စည်းရွေးရန် / ပစ္စည်းသစ်ရိုက်ရန်</label>
-          <input type="text" id="purchaseProductSelect" list="purchaseProductDatalist" placeholder="ရှိပြီးသားရွေးပါ သို့မဟုတ် အသစ်ရိုက်ပါ" style="padding: 8px; min-width: 220px;" />
+          <input type="text" id="purchaseProductSelect" list="purchaseProductDatalist" placeholder="ရှိပြီးသားရွေးပါ သို့မဟုတ် အသစ်ရိုက်ပါ" style="padding: 8px; min-width: 220px;" oninput="prefillPurchasePrices(this.value)" />
           <datalist id="purchaseProductDatalist"></datalist>
         </div>
         <div class="form-group" style="margin: 0;">
           <label for="purchaseQty">အရေအတွက်</label>
-          <input type="number" id="purchaseQty" min="1" value="1" style="width: 100px;" />
+          <input type="number" id="purchaseQty" min="1" value="1" style="width: 95px;" />
         </div>
         <div class="form-group" style="margin: 0;">
           <label for="purchaseUnitCost">ဝယ်ဈေး (တစ်ခုချင်း)</label>
-          <input type="number" id="purchaseUnitCost" min="0" value="0" style="width: 130px;" />
+          <input type="number" id="purchaseUnitCost" min="0" value="0" style="width: 125px;" />
         </div>
         <div class="form-group" style="margin: 0;">
           <label for="purchaseSellPrice">ရောင်းဈေး (တစ်ခုချင်း)</label>
-          <input type="number" id="purchaseSellPrice" min="0" value="0" style="width: 130px;" />
+          <input type="number" id="purchaseSellPrice" min="0" value="0" style="width: 125px;" />
         </div>
-        <button id="btnSavePurchase" class="btn-primary" onclick="handlePurchaseSubmit()">အဝယ်စာရင်း သိမ်းမည်</button>
+        <div class="form-group" style="margin: 0;">
+          <label for="purchaseLowLimit">Low Stock သတိပေး</label>
+          <input type="number" id="purchaseLowLimit" min="0" value="5" style="width: 95px;" />
+        </div>
+        <button type="button" id="btnSavePurchase" class="btn-primary" onclick="handlePurchaseSubmit()">အဝယ်စာရင်း သိမ်းမည်</button>
       </div>
+
+      <div class="toolbar">
+        <input type="search" id="stockSearchInput" placeholder="လက်ကျန်ပစ္စည်းအမည် ရှာရန်..." oninput="renderStockAndPurchase()" />
+        <select id="stockFilterSelect" onchange="renderStockAndPurchase()">
+          <option value="all">ပစ္စည်းအားလုံး</option>
+          <option value="low">Low Stock သာ</option>
+          <option value="out">လက်ကျန်ကုန် (Out of Stock)</option>
+        </select>
+      </div>
+
+      <h3 class="sub-section-title">ပစ္စည်းစာရင်းနှင့် ဝယ်ဈေး/ရောင်းဈေး သတ်မှတ်ချက်</h3>
+      <div style="overflow-x: auto;">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>ပစ္စည်းအမည်</th>
+              <th>ဝယ်ဈေး (Cost)</th>
+              <th>ရောင်းဈေး (Price)</th>
+              <th>လက်ကျန် (Stock)</th>
+              <th>Low Alert</th>
+              <th>အခြေအနေ</th>
+              <th>လုပ်ဆောင်ချက်</th>
+            </tr>
+          </thead>
+          <tbody id="stockInventoryBody"></tbody>
+        </table>
+      </div>
+
+      <h3 class="sub-section-title">အဝယ်မှတ်တမ်း (Purchase History)</h3>
       <div style="overflow-x: auto;">
         <table class="history-table">
           <thead>
@@ -498,52 +1358,212 @@
         </table>
       </div>
     </section>
+
+    <!-- Tab 3: ဘောက်ချာနှင့် အကြွေး (Vouchers & Credit) -->
+    <section id="viewVouchers" class="panel section-card no-print" style="display: none;">
+      <h2 style="margin-top: 0; font-size: 18px; font-weight: 700;">ဘောက်ချာစာရင်းနှင့် အကြွေးစာရင်း (Vouchers &amp; Credit)</h2>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">စုစုပေါင်း ဘောက်ချာ (Active)</div>
+          <div id="voucherCountText" class="kpi-value accent">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">လက်ကျန် အကြွေးစုစုပေါင်း</div>
+          <div id="totalCreditDueText" class="kpi-value warning">0 Ks</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">အကြွေးဆပ်ပြီးငွေ စုစုပေါင်း</div>
+          <div id="totalCreditCollectedText" class="kpi-value success">0 Ks</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input type="search" id="voucherSearchInput" placeholder="ဘောက်ချာနံပါတ်၊ ဝယ်သူအမည် သို့မဟုတ် ပစ္စည်းရှာရန်..." oninput="renderVouchersAndCredit()" />
+        <select id="voucherFilterSelect" onchange="renderVouchersAndCredit()">
+          <option value="all">ဘောက်ချာအားလုံး</option>
+          <option value="credit">အကြွေးကျန်ရှိသော ဘောက်ချာများ</option>
+          <option value="paid">ငွေရှင်းပြီး / ဆပ်ပြီး</option>
+          <option value="void">Void (ပယ်ဖျက်ပြီး)</option>
+        </select>
+      </div>
+
+      <h3 class="sub-section-title">ဘောက်ချာစာရင်း (Sales Vouchers)</h3>
+      <div style="overflow-x: auto;">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>ဘောက်ချာနံပါတ်</th>
+              <th>ရက်စွဲ/အချိန်</th>
+              <th>ပစ္စည်းများ / ဝယ်သူ</th>
+              <th>ငွေရှင်းစနစ်</th>
+              <th>စုစုပေါင်း / ကျန်အကြွေး</th>
+              <th>လုပ်ဆောင်ချက်</th>
+            </tr>
+          </thead>
+          <tbody id="salesHistoryBody"></tbody>
+        </table>
+      </div>
+
+      <h3 class="sub-section-title">အကြွေးဆပ် မှတ်တမ်း (Credit Payment Logs)</h3>
+      <div style="overflow-x: auto;">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>ဆပ်သည့် ရက်စွဲ/အချိန်</th>
+              <th>ဘောက်ချာနံပါတ်</th>
+              <th>ဝယ်သူအမည်</th>
+              <th>ပေးသွင်းငွေ</th>
+              <th>မှတ်စု</th>
+            </tr>
+          </thead>
+          <tbody id="creditPaymentHistoryBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tab 4: အစီရင်ခံစာ (Reports) -->
+    <section id="viewReports" class="panel section-card no-print" style="display: none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <h2 style="margin: 0; font-size: 18px; font-weight: 700;">အရောင်း၊ အဝယ်နှင့် အမြတ်အစွန်း အစီရင်ခံစာ (Reports)</h2>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <select id="reportPeriodSelect" class="role-select" onchange="renderReports()">
+            <option value="daily">နေ့စဉ် (Daily - ယနေ့)</option>
+            <option value="monthly">လစဉ် (Monthly - ယခုလ)</option>
+            <option value="all">စုစုပေါင်း (All Time)</option>
+          </select>
+          <button type="button" onclick="window.print()">🖨️ အစီရင်ခံစာ Print</button>
+        </div>
+      </div>
+
+      <div id="reportsLowStockBox" class="alert-banner" style="display:none;"></div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">အရောင်းစုစုပေါင်း (Sales)</div>
+          <div id="repSalesTotal" class="kpi-value accent">0 Ks</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">အဝယ်စုစုပေါင်း (Purchases)</div>
+          <div id="repPurchaseTotal" class="kpi-value">0 Ks</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">ရောင်းကုန်တန်ဖိုး (COGS)</div>
+          <div id="repCogsTotal" class="kpi-value">0 Ks</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">အမြတ်အစွန်း (Gross Profit)</div>
+          <div id="repGrossProfit" class="kpi-value success">0 Ks</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">ကျန်ရှိအကြွေး (Credit Due)</div>
+          <div id="repCreditDue" class="kpi-value warning">0 Ks</div>
+        </div>
+      </div>
+
+      <h3 class="sub-section-title">ငွေရှင်းစနစ်အလိုက် အရောင်းခွဲခြမ်းစိတ်ဖြာချက်</h3>
+      <div style="overflow-x: auto;">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>ငွေရှင်းစနစ်</th>
+              <th>ဘောက်ချာအရေအတွက်</th>
+              <th>စုစုပေါင်းတန်ဖိုး</th>
+              <th>လက်ခံရရှိပြီးငွေ</th>
+              <th>ကျန်ရှိအကြွေး</th>
+            </tr>
+          </thead>
+          <tbody id="reportPaymentBreakdownBody"></tbody>
+        </table>
+      </div>
+    </section>
   </div>
+
+  <!-- Product Modal -->
   <div id="productModal" class="modal-backdrop no-print">
     <div class="modal">
-      <h3 id="productModalTitle" style="margin-top: 0;">ပစ္စည်းအသစ်ထည့်ရန်</h3>
+      <h3 id="productModalTitle" style="margin-top: 0; font-size: 18px; font-weight: 700;">ပစ္စည်းအသစ်ထည့်ရန်</h3>
       <input type="hidden" id="editProductId" />
       <div class="form-group">
         <label for="prodName">ပစ္စည်းအမည်</label>
         <input type="text" id="prodName" placeholder="ဥပမာ - ရေသန့် (1L)" />
       </div>
       <div class="form-group">
-        <label for="prodPrice">ရောင်းဈေး (Ks)</label>
+        <label for="prodCost">ဝယ်ဈေး (Cost Ks)</label>
+        <input type="number" id="prodCost" min="0" step="50" placeholder="ဥပမာ - 700" />
+      </div>
+      <div class="form-group">
+        <label for="prodPrice">ရောင်းဈေး (Price Ks)</label>
         <input type="number" id="prodPrice" min="0" step="50" placeholder="ဥပမာ - 1000" />
       </div>
       <div class="form-group">
         <label for="prodStock">လက်ကျန် (Stock)</label>
         <input type="number" id="prodStock" min="0" step="1" placeholder="ဥပမာ - 20" />
       </div>
+      <div class="form-group">
+        <label for="prodLowLimit">Low Stock သတိပေး အရေအတွက်</label>
+        <input type="number" id="prodLowLimit" min="0" step="1" placeholder="ဥပမာ - 5" />
+      </div>
       <div class="modal-footer">
-        <button onclick="closeProductModal()">မလုပ်တော့ပါ</button>
-        <button class="btn-primary" onclick="saveProduct()">သိမ်းမည်</button>
+        <button type="button" onclick="closeProductModal()">မလုပ်တော့ပါ</button>
+        <button type="button" class="btn-primary" onclick="saveProduct()">သိမ်းမည်</button>
       </div>
     </div>
   </div>
+
+  <!-- Receipt / Voucher Modal -->
   <div id="receiptModal" class="modal-backdrop">
     <div class="modal" id="printSection">
       <div id="receiptArea"></div>
       <div class="modal-footer no-print">
-        <button onclick="closeReceiptModal()">ပိတ်မည်</button>
-        <button class="btn-primary" onclick="window.print()">ပရင့်ထုတ်မည်</button>
-        <button class="btn-success" onclick="completeOrder()">အရောင်းပြီးစီး</button>
+        <button type="button" onclick="closeReceiptModal()">ပိတ်မည်</button>
+        <button type="button" onclick="shareCurrentReceipt()">📤 Share</button>
+        <button type="button" class="btn-primary" id="btnPrintReceipt" onclick="window.print()">🖨️ Print</button>
+        <button type="button" class="btn-success" id="btnCompleteOrder" onclick="completeOrder()">အရောင်းပြီးစီး</button>
       </div>
     </div>
   </div>
+
+  <!-- Credit Payment Modal -->
+  <div id="creditPayModal" class="modal-backdrop no-print">
+    <div class="modal">
+      <h3 style="margin-top:0; font-size:18px; font-weight:700;">အကြွေးဆပ် မှတ်တမ်းထည့်ရန်</h3>
+      <input type="hidden" id="creditSaleId" />
+      <div id="creditSaleInfo" style="background:var(--bg-subtle); border:1px solid var(--border-soft); padding:10px 12px; border-radius:10px; margin-bottom:12px; font-size:13px;"></div>
+      <div class="form-group">
+        <label for="creditPayAmount">ယခုပေးသွင်းသည့် ငွေပမာဏ (Ks)</label>
+        <input type="number" id="creditPayAmount" min="1" step="100" />
+      </div>
+      <div class="form-group">
+        <label for="creditPayNote">မှတ်စု / ငွေပေးချေမှုပုံစံ (Cash / KBZPay-Bank)</label>
+        <input type="text" id="creditPayNote" placeholder="ဥပမာ - KBZPay ဖြင့် ဆပ်သည်" />
+      </div>
+      <div class="modal-footer">
+        <button type="button" onclick="closeCreditPayModal()">မလုပ်တော့ပါ</button>
+        <button type="button" class="btn-success" onclick="submitCreditPayment()">အကြွေးဆပ် သိမ်းမည်</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    (function setupOwnerAndStaffRoles() {
+    (function setupPosCoreAndRoles() {
       const ROLE_STORAGE_KEY = 'kmt_pos_active_role';
       const PIN_STORAGE_KEY = 'kmt_pos_owner_pin';
       const CASHIER_STORAGE_KEY = 'kmt_pos_cashier_name';
       const SHOP_NAME_STORAGE_KEY = 'kmt_pos_shop_name';
       const SHOP_LOGO_STORAGE_KEY = 'kmt_pos_shop_logo';
       const SALE_CASHIER_MAP_KEY = 'kmt_pos_sale_cashiers';
+      const PRODUCTS_KEY = 'kmt_pos_products';
+      const SALES_KEY = 'kmt_pos_sales';
+      const PURCHASES_KEY = 'kmt_pos_purchases';
+      const CREDIT_LOGS_KEY = 'kmt_pos_credit_logs';
       const DEFAULT_PIN = '1234';
       const DEFAULT_SHOP_NAME = 'ဆိုင်အမည်';
-      let isInjectingReceiptMeta = false;
-      let isInjectingSalesHistory = false;
-      let observersStarted = false;
+
+      let cart = [];
+      let paymentMethod = 'Cash';
+      let activeReceiptSale = null;
+
       window.currentRole = 'owner';
       window.activeRole = 'owner';
       window.userRole = 'owner';
@@ -551,6 +1571,236 @@
       window.isOwner = function () { return true; };
       window.getCurrentRole = function () { return 'owner'; };
       window.getRole = function () { return 'owner'; };
+
+      function formatKs(amount) {
+        const num = Number(amount) || 0;
+        return Math.round(num).toLocaleString('en-US') + ' Ks';
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function nowIsoLocal() {
+        return new Date().toISOString();
+      }
+
+      function formatDateTime(isoOrMs) {
+        const d = new Date(isoOrMs || Date.now());
+        if (Number.isNaN(d.getTime())) return '';
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        const hh = String(d.getHours()).padStart(2, '0');
+        const min = String(d.getMinutes()).padStart(2, '0');
+        return yyyy + '-' + mm + '-' + dd + ' ' + hh + ':' + min;
+      }
+
+      function isSameDay(isoOrMs, refDate) {
+        const d = new Date(isoOrMs || Date.now());
+        return (
+          d.getFullYear() === refDate.getFullYear() &&
+          d.getMonth() === refDate.getMonth() &&
+          d.getDate() === refDate.getDate()
+        );
+      }
+
+      function isSameMonth(isoOrMs, refDate) {
+        const d = new Date(isoOrMs || Date.now());
+        return (
+          d.getFullYear() === refDate.getFullYear() &&
+          d.getMonth() === refDate.getMonth()
+        );
+      }
+
+      function readJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return parsed !== null && parsed !== undefined ? parsed : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function writeJson(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {}
+      }
+
+      function getProducts() {
+        const list = readJson(PRODUCTS_KEY, []);
+        return Array.isArray(list) ? list.map((p) => ({
+          id: String(p.id || Date.now() + Math.random()),
+          name: String(p.name || ''),
+          cost: Number(p.cost ?? p.unitCost ?? 0) || 0,
+          price: Number(p.price ?? p.sellPrice ?? 0) || 0,
+          stock: Number(p.stock ?? 0) || 0,
+          lowStockLimit: Number(p.lowStockLimit ?? p.lowLimit ?? 5)
+        })) : [];
+      }
+
+      function saveProducts(list) {
+        writeJson(PRODUCTS_KEY, list);
+        writeJson('products', list);
+      }
+
+      function getSales() {
+        const list = readJson(SALES_KEY, []);
+        return Array.isArray(list) ? list : [];
+      }
+
+      function saveSales(list) {
+        writeJson(SALES_KEY, list);
+        writeJson('sales', list);
+      }
+
+      function getPurchases() {
+        const list = readJson(PURCHASES_KEY, []);
+        return Array.isArray(list) ? list : [];
+      }
+
+      function savePurchases(list) {
+        writeJson(PURCHASES_KEY, list);
+        writeJson('purchases', list);
+      }
+
+      function getCreditLogs() {
+        const list = readJson(CREDIT_LOGS_KEY, []);
+        return Array.isArray(list) ? list : [];
+      }
+
+      function saveCreditLogs(list) {
+        writeJson(CREDIT_LOGS_KEY, list);
+      }
+
+      function notifyCloud() {
+        if (typeof window.triggerCloudPush === 'function') {
+          window.triggerCloudPush();
+        }
+      }
+
+      // Unified Auth Click Handler (Works identically for Header & Drawer)
+      window.handleHeaderAuthClick = function () {
+        if (typeof window.googleLoginPos === 'function') {
+          window.googleLoginPos();
+        }
+      };
+
+      window.handleDrawerAuthClick = function () {
+        if (typeof window.googleLoginPos === 'function') {
+          window.googleLoginPos();
+        }
+      };
+
+      // Entry Screen Handlers (Shown Every Time App Opens)
+      function showEntryOverlay() {
+        const overlay = document.getElementById('entryRoleOverlay');
+        if (overlay) {
+          overlay.style.display = 'flex';
+        }
+      }
+
+      function hideEntryOverlay() {
+        const overlay = document.getElementById('entryRoleOverlay');
+        if (overlay) {
+          overlay.style.display = 'none';
+        }
+      }
+
+      window.selectEntryOwner = function () {
+        const pwdBox = document.getElementById('entryOwnerPwdBox');
+        const pwdInput = document.getElementById('entryOwnerPwdInput');
+        const pwdErr = document.getElementById('entryOwnerPwdError');
+        if (pwdErr) pwdErr.style.display = 'none';
+        if (pwdBox) pwdBox.classList.add('show');
+        if (pwdInput) {
+          pwdInput.value = '';
+          setTimeout(() => pwdInput.focus(), 30);
+        }
+      };
+
+      window.cancelEntryOwner = function () {
+        const pwdBox = document.getElementById('entryOwnerPwdBox');
+        const pwdInput = document.getElementById('entryOwnerPwdInput');
+        const pwdErr = document.getElementById('entryOwnerPwdError');
+        if (pwdErr) pwdErr.style.display = 'none';
+        if (pwdInput) pwdInput.value = '';
+        if (pwdBox) pwdBox.classList.remove('show');
+      };
+
+      window.confirmEntryOwner = function () {
+        const pwdInput = document.getElementById('entryOwnerPwdInput');
+        const pwdErr = document.getElementById('entryOwnerPwdError');
+        const entered = pwdInput ? pwdInput.value.trim() : '';
+        if (entered !== '' && entered === getOwnerPin()) {
+          if (pwdErr) pwdErr.style.display = 'none';
+          localStorage.setItem(CASHIER_STORAGE_KEY, 'ပိုင်ရှင်');
+          setRoleDirectly('owner');
+          hideEntryOverlay();
+        } else {
+          if (pwdErr) pwdErr.style.display = 'block';
+          if (pwdInput) {
+            pwdInput.focus();
+            pwdInput.select();
+          }
+        }
+      };
+
+      window.enterAsStaff = function () {
+        const currentCashier = (localStorage.getItem(CASHIER_STORAGE_KEY) || '').trim();
+        if (!currentCashier || currentCashier === 'ပိုင်ရှင်') {
+          localStorage.setItem(CASHIER_STORAGE_KEY, 'ဝန်ထမ်း ၁');
+        }
+        setRoleDirectly('staff');
+        hideEntryOverlay();
+      };
+
+      function getLowStockProducts() {
+        return getProducts().filter((p) => {
+          const threshold = Number.isFinite(p.lowStockLimit) ? p.lowStockLimit : 5;
+          return p.stock <= threshold;
+        });
+      }
+
+      function renderLowStockAlert(containerId) {
+        const box = document.getElementById(containerId);
+        if (!box) return;
+        const lowItems = getLowStockProducts();
+        if (!lowItems.length) {
+          box.style.display = 'none';
+          box.innerHTML = '';
+          return;
+        }
+        const chips = lowItems
+          .map(
+            (item) =>
+              '<span class="alert-chip">' +
+              escapeHtml(item.name) +
+              ' (' +
+              item.stock +
+              ' ကျန်)</span>'
+          )
+          .join('');
+        box.style.display = 'flex';
+        box.innerHTML =
+          '<div>' +
+          '<strong>⚠️ Low Stock Alert (' +
+          lowItems.length +
+          ' မျိုး):</strong> လက်ကျန်နည်းနေသော ပစ္စည်းများ ရှိနေပါသည်။' +
+          '<div class="alert-chips">' +
+          chips +
+          '</div>' +
+          '</div>' +
+          '<button type="button" class="btn-sm" onclick="switchTab(\'stock\')">လက်ကျန်ကြည့်ရန်</button>';
+      }
+
       window.toggleDrawer = function (open) {
         const drawer = document.getElementById('controlDrawer');
         const backdrop = document.getElementById('drawerBackdrop');
@@ -559,24 +1809,30 @@
         drawer.classList.toggle('open', shouldOpen);
         backdrop.classList.toggle('open', shouldOpen);
       };
+
       function getOwnerPin() {
         const savedPin = localStorage.getItem(PIN_STORAGE_KEY);
         return savedPin && savedPin.trim() !== '' ? savedPin.trim() : DEFAULT_PIN;
       }
+
       function setOwnerPin(newPin) {
         localStorage.setItem(PIN_STORAGE_KEY, newPin.trim());
       }
+
       function getUiRole() {
         const saved = localStorage.getItem(ROLE_STORAGE_KEY);
         return saved === 'staff' ? 'staff' : 'owner';
       }
+
       function getShopName() {
         const saved = localStorage.getItem(SHOP_NAME_STORAGE_KEY);
         return saved && saved.trim() !== '' ? saved.trim() : DEFAULT_SHOP_NAME;
       }
+
       function getShopLogo() {
         return localStorage.getItem(SHOP_LOGO_STORAGE_KEY) || '';
       }
+
       function getSaleCashierMap() {
         try {
           const raw = localStorage.getItem(SALE_CASHIER_MAP_KEY);
@@ -586,6 +1842,7 @@
           return {};
         }
       }
+
       function saveSaleCashierForCurrentOrder(orderIdText) {
         const cashier = getCashierName();
         const map = getSaleCashierMap();
@@ -593,23 +1850,27 @@
           map[orderIdText] = cashier;
         }
         map.__latest__ = cashier;
-        try {
-          localStorage.setItem(SALE_CASHIER_MAP_KEY, JSON.stringify(map));
-        } catch (e) {}
-        if (typeof window.triggerCloudPush === 'function') {
-          window.triggerCloudPush();
-        }
+        writeJson(SALE_CASHIER_MAP_KEY, map);
+        notifyCloud();
       }
+
       function applyShopBranding() {
         const shopName = getShopName();
         const logoData = getShopLogo();
+
         const headerName = document.getElementById('headerShopName');
+        const entryTitle = document.getElementById('entryShopTitle');
         const headerLogo = document.getElementById('headerShopLogo');
         const shopNameInput = document.getElementById('shopNameInput');
+
         if (headerName) headerName.textContent = shopName;
+        if (entryTitle && shopName !== DEFAULT_SHOP_NAME) {
+          entryTitle.textContent = shopName;
+        }
         if (shopNameInput && document.activeElement !== shopNameInput) {
           shopNameInput.value = shopName;
         }
+
         if (headerLogo) {
           if (logoData) {
             headerLogo.src = logoData;
@@ -619,8 +1880,8 @@
             headerLogo.style.display = 'none';
           }
         }
-        injectReceiptHeaderAndCashier();
       }
+
       window.toggleShopSettings = function () {
         if (getUiRole() !== 'owner') {
           alert('ဆိုင်အမည်နှင့် Logo ပြင်ခွင့်ကို ပိုင်ရှင် (Owner) တစ်ဦးတည်းသာ ခွင့်ပြုထားပါသည်။');
@@ -628,9 +1889,9 @@
         }
         const panel = document.getElementById('shopSettingsPanel');
         if (!panel) return;
-        const isOpen = panel.style.display === 'block';
-        panel.style.display = isOpen ? 'none' : 'block';
+        panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
       };
+
       window.updateShopName = function (val) {
         if (getUiRole() !== 'owner') return;
         const cleaned = (val || '').trim();
@@ -640,8 +1901,9 @@
           localStorage.removeItem(SHOP_NAME_STORAGE_KEY);
         }
         applyShopBranding();
-        if (typeof window.triggerCloudPush === 'function') window.triggerCloudPush();
+        notifyCloud();
       };
+
       window.handleShopLogoUpload = function (event) {
         if (getUiRole() !== 'owner') return;
         const file = event && event.target && event.target.files && event.target.files[0];
@@ -653,7 +1915,7 @@
             try {
               localStorage.setItem(SHOP_LOGO_STORAGE_KEY, result);
               applyShopBranding();
-              if (typeof window.triggerCloudPush === 'function') window.triggerCloudPush();
+              notifyCloud();
             } catch (err) {
               alert('Logo ပုံဖိုင် အရွယ်အစား ကြီးနေပါသည်။ ပုံသေးတစ်ပုံ ရွေးပါ။');
             }
@@ -661,19 +1923,22 @@
         };
         reader.readAsDataURL(file);
       };
+
       window.removeShopLogo = function () {
         if (getUiRole() !== 'owner') return;
         localStorage.removeItem(SHOP_LOGO_STORAGE_KEY);
         const logoInput = document.getElementById('shopLogoInput');
         if (logoInput) logoInput.value = '';
         applyShopBranding();
-        if (typeof window.triggerCloudPush === 'function') window.triggerCloudPush();
+        notifyCloud();
       };
+
       function getCashierName() {
         const saved = localStorage.getItem(CASHIER_STORAGE_KEY);
         if (saved && saved.trim() !== '') return saved.trim();
         return getUiRole() === 'owner' ? 'ပိုင်ရှင်' : 'ဝန်ထမ်း ၁';
       }
+
       function syncCashierInputs() {
         const name = getCashierName();
         const input = document.getElementById('cashierNameInput');
@@ -686,105 +1951,7 @@
           preset.value = hasOption ? name : '';
         }
       }
-      function injectReceiptHeaderAndCashier() {
-        if (isInjectingReceiptMeta) return;
-        const receiptArea = document.getElementById('receiptArea');
-        if (!receiptArea) return;
-        isInjectingReceiptMeta = true;
-        try {
-          const shopName = getShopName();
-          const logoData = getShopLogo();
-          const cashier = getCashierName();
-          let shopBox = receiptArea.querySelector('.receipt-shop-header');
-          if (!shopBox) {
-            shopBox = document.createElement('div');
-            shopBox.className = 'receipt-shop-header';
-            const logoEl = document.createElement('img');
-            logoEl.className = 'receipt-shop-logo';
-            logoEl.alt = 'Shop Logo';
-            const nameEl = document.createElement('p');
-            nameEl.className = 'receipt-shop-name';
-            shopBox.appendChild(logoEl);
-            shopBox.appendChild(nameEl);
-            receiptArea.insertBefore(shopBox, receiptArea.firstChild);
-          }
-          const logoEl = shopBox.querySelector('.receipt-shop-logo');
-          const nameEl = shopBox.querySelector('.receipt-shop-name');
-          if (logoEl) {
-            if (logoData) {
-              if (logoEl.getAttribute('src') !== logoData) logoEl.src = logoData;
-              logoEl.style.display = 'block';
-            } else {
-              logoEl.removeAttribute('src');
-              logoEl.style.display = 'none';
-            }
-          }
-          if (nameEl && nameEl.textContent !== shopName) {
-            nameEl.textContent = shopName;
-          }
-          const expectedCashierText = 'ရောင်းသူ ဝန်ထမ်း: ' + cashier;
-          let cashierLine = receiptArea.querySelector('.receipt-cashier-line');
-          if (!cashierLine) {
-            cashierLine = document.createElement('div');
-            cashierLine.className = 'receipt-cashier-line';
-            shopBox.insertAdjacentElement('afterend', cashierLine);
-          }
-          if (cashierLine.textContent !== expectedCashierText) {
-            cashierLine.textContent = expectedCashierText;
-          }
-        } finally {
-          isInjectingReceiptMeta = false;
-        }
-      }
-      function injectCashierIntoSalesHistory() {
-        if (isInjectingSalesHistory) return;
-        const tbody = document.getElementById('salesHistoryBody');
-        if (!tbody) return;
-        isInjectingSalesHistory = true;
-        try {
-          const map = getSaleCashierMap();
-          const fallbackCashier = map.__latest__ || getCashierName();
-          const rows = tbody.querySelectorAll('tr');
-          rows.forEach((tr) => {
-            const cells = tr.querySelectorAll('td');
-            if (cells.length < 3) return;
-            const orderKey = (cells[0].textContent || '').trim();
-            const cashierName = (orderKey && map[orderKey]) ? map[orderKey] : fallbackCashier;
-            const targetCell = cells[2];
-            const expectedTagText = 'ရောင်းသူ: ' + cashierName;
-            let tag = targetCell.querySelector('.history-cashier-tag');
-            if (!tag) {
-              tag = document.createElement('div');
-              tag.className = 'history-cashier-tag';
-              targetCell.appendChild(tag);
-            }
-            if (tag.textContent !== expectedTagText) {
-              tag.textContent = expectedTagText;
-            }
-          });
-        } finally {
-          isInjectingSalesHistory = false;
-        }
-      }
-      function observeReceiptAndHistory() {
-        if (observersStarted) return;
-        const receiptArea = document.getElementById('receiptArea');
-        const salesHistoryBody = document.getElementById('salesHistoryBody');
-        if (typeof MutationObserver === 'undefined') return;
-        if (receiptArea) {
-          const receiptObserver = new MutationObserver(() => {
-            injectReceiptHeaderAndCashier();
-          });
-          receiptObserver.observe(receiptArea, { childList: true, subtree: true });
-        }
-        if (salesHistoryBody) {
-          const historyObserver = new MutationObserver(() => {
-            injectCashierIntoSalesHistory();
-          });
-          historyObserver.observe(salesHistoryBody, { childList: true, subtree: true });
-        }
-        observersStarted = true;
-      }
+
       window.updateCashierName = function (val) {
         const cleaned = (val || '').trim();
         if (cleaned) {
@@ -793,57 +1960,39 @@
           localStorage.removeItem(CASHIER_STORAGE_KEY);
         }
         syncCashierInputs();
-        injectReceiptHeaderAndCashier();
-        if (typeof window.triggerCloudPush === 'function') window.triggerCloudPush();
+        notifyCloud();
       };
+
       window.selectCashierPreset = function (val) {
         if (!val) return;
         localStorage.setItem(CASHIER_STORAGE_KEY, val);
         const input = document.getElementById('cashierNameInput');
         if (input) input.value = val;
-        injectReceiptHeaderAndCashier();
-        if (typeof window.triggerCloudPush === 'function') window.triggerCloudPush();
+        notifyCloud();
       };
-      function hideStaffRestrictedButtons() {
-        const isOwner = getUiRole() === 'owner';
-        const grid = document.getElementById('productsGrid');
-        if (!grid) return;
-        grid.querySelectorAll('button').forEach((btn) => {
-          const txt = (btn.textContent || '').trim();
-          if (txt.includes('ပြင်') || txt.includes('ဖျက်') || txt.toLowerCase().includes('edit') || txt.toLowerCase().includes('delete')) {
-            btn.style.display = isOwner ? '' : 'none';
-          }
-        });
-      }
+
       function applyRoleUI(role) {
         const isOwner = role === 'owner';
         document.body.classList.toggle('staff-mode', !isOwner);
+
         const posApp = document.getElementById('posApp');
         const userBadge = document.getElementById('userBadge');
         const roleSwitcher = document.getElementById('roleSwitcher');
         const btnRoleToggle = document.getElementById('btnRoleToggle');
-        const tabPurchase = document.getElementById('tabPurchase');
-        const viewPurchase = document.getElementById('viewPurchase');
-        const viewPos = document.getElementById('viewPos');
-        const tabPos = document.getElementById('tabPos');
         const purchaseOwnerOnlyBox = document.getElementById('purchaseOwnerOnlyBox');
         const shopSettingsPanel = document.getElementById('shopSettingsPanel');
+
         if (posApp) posApp.style.display = 'block';
         if (userBadge) userBadge.textContent = isOwner ? 'ပိုင်ရှင် (Owner)' : 'ဝန်ထမ်း (Staff)';
         if (roleSwitcher) roleSwitcher.value = isOwner ? 'owner' : 'staff';
         if (btnRoleToggle) btnRoleToggle.textContent = isOwner ? 'ဝန်ထမ်းသို့ပြောင်းမည်' : 'ပိုင်ရှင်သို့ပြန်ပြောင်းမည်';
-        if (tabPurchase) tabPurchase.style.display = isOwner ? 'inline-block' : 'none';
         if (purchaseOwnerOnlyBox) purchaseOwnerOnlyBox.style.display = isOwner ? 'flex' : 'none';
         if (!isOwner && shopSettingsPanel) shopSettingsPanel.style.display = 'none';
-        if (!isOwner && viewPurchase && viewPurchase.style.display !== 'none') {
-          viewPurchase.style.display = 'none';
-          if (viewPos) viewPos.style.display = '';
-          if (tabPos) tabPos.classList.add('active');
-          if (tabPurchase) tabPurchase.classList.remove('active');
-        }
+
         syncCashierInputs();
-        hideStaffRestrictedButtons();
+        renderAllViews();
       }
+
       function setRoleDirectly(newRole) {
         const validRole = newRole === 'staff' ? 'staff' : 'owner';
         localStorage.setItem(ROLE_STORAGE_KEY, validRole);
@@ -852,149 +2001,35 @@
         }
         applyRoleUI(validRole);
       }
-      function hideOwnerPinBox() {
-        const pinBox = document.getElementById('ownerPinBox');
-        const pinInput = document.getElementById('entryOwnerPinInput');
-        const pinError = document.getElementById('entryOwnerPinError');
-        if (pinBox) pinBox.classList.add('is-hidden');
-        if (pinInput) {
-          pinInput.value = '';
-          pinInput.type = 'password';
-        }
-        if (pinError) pinError.textContent = '';
-        updatePinEyeIcon(false);
-      }
-      function updatePinEyeIcon(isVisible) {
-        const icon = document.getElementById('iconPinEye');
-        if (!icon) return;
-        if (isVisible) {
-          icon.innerHTML = '<path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path><line x1="1" y1="1" x2="23" y2="23"></line>';
-        } else {
-          icon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>';
-        }
-      }
-      function showOwnerPinBox() {
-        const pinBox = document.getElementById('ownerPinBox');
-        const pinInput = document.getElementById('entryOwnerPinInput');
-        const pinError = document.getElementById('entryOwnerPinError');
-        if (pinBox) pinBox.classList.remove('is-hidden');
-        if (pinError) pinError.textContent = '';
-        if (pinInput) {
-          pinInput.value = '';
-          pinInput.type = 'password';
-          updatePinEyeIcon(false);
-          setTimeout(() => pinInput.focus(), 50);
-        }
-      }
-      function submitEntryOwnerPin() {
-        const pinInput = document.getElementById('entryOwnerPinInput');
-        const pinError = document.getElementById('entryOwnerPinError');
-        const entered = pinInput ? pinInput.value.trim() : '';
-        if (!entered) {
-          if (pinError) pinError.textContent = 'Password / PIN ရိုက်ထည့်ပါ။';
-          return;
-        }
-        if (entered !== getOwnerPin()) {
-          if (pinError) pinError.textContent = 'Password / PIN မှားယွင်းနေပါသည်။';
-          if (pinInput) {
-            pinInput.value = '';
-            pinInput.focus();
-          }
-          return;
-        }
-        hideOwnerPinBox();
-        setRoleDirectly('owner');
-        closeRoleDialog();
-      }
-      function bindOwnerPinControls() {
-        const pinInput = document.getElementById('entryOwnerPinInput');
-        const eyeBtn = document.getElementById('btnToggleOwnerPinEye');
-        const cancelBtn = document.getElementById('btnCancelOwnerPin');
-        const confirmBtn = document.getElementById('btnConfirmOwnerPin');
 
-        if (eyeBtn && !eyeBtn.dataset.bound) {
-          eyeBtn.dataset.bound = '1';
-          eyeBtn.addEventListener('click', () => {
-            if (!pinInput) return;
-            const show = pinInput.type === 'password';
-            pinInput.type = show ? 'text' : 'password';
-            updatePinEyeIcon(show);
-            pinInput.focus();
-          });
-        }
-        if (cancelBtn && !cancelBtn.dataset.bound) {
-          cancelBtn.dataset.bound = '1';
-          cancelBtn.addEventListener('click', () => {
-            hideOwnerPinBox();
-          });
-        }
-        if (confirmBtn && !confirmBtn.dataset.bound) {
-          confirmBtn.dataset.bound = '1';
-          confirmBtn.addEventListener('click', () => {
-            submitEntryOwnerPin();
-          });
-        }
-        if (pinInput && !pinInput.dataset.bound) {
-          pinInput.dataset.bound = '1';
-          pinInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-              e.preventDefault();
-              submitEntryOwnerPin();
-            }
-          });
-        }
-      }
-      function closeRoleDialog() {
-        hideOwnerPinBox();
-        const dialog = document.getElementById('entryRoleDialog');
-        if (dialog) dialog.classList.add('is-hidden');
-      }
-      function openRoleDialogEveryVisit() {
-        hideOwnerPinBox();
-        const dialog = document.getElementById('entryRoleDialog');
-        if (dialog) dialog.classList.remove('is-hidden');
-      }
-      window.showEntryRoleDialog = function () {
-        bindDialogRoleButtons();
-        bindOwnerPinControls();
-        openRoleDialogEveryVisit();
-      };
-      window.selectRoleFromDialog = function (chosenRole) {
-        if (chosenRole === 'owner') {
-          showOwnerPinBox();
-        } else {
-          hideOwnerPinBox();
-          setRoleDirectly('staff');
-          closeRoleDialog();
-        }
-      };
       window.changeOwnerPin = function () {
         if (getUiRole() !== 'owner') {
-          alert('PIN ပြောင်းခွင့်ကို ပိုင်ရှင် (Owner) တစ်ဦးတည်းသာ ခွင့်ပြုထားပါသည်။');
+          alert('Password ပြောင်းခွင့်ကို ပိုင်ရှင် (Owner) တစ်ဦးတည်းသာ ခွင့်ပြုထားပါသည်။');
           return;
         }
-        const currentPin = prompt('လက်ရှိ ပိုင်ရှင် PIN နံပါတ်ကို ရိုက်ထည့်ပါ:');
+        const currentPin = prompt('လက်ရှိ ပိုင်ရှင် Password ကို ရိုက်ထည့်ပါ:');
         if (currentPin === null) return;
         if (currentPin.trim() !== getOwnerPin()) {
-          alert('လက်ရှိ PIN မှားယွင်းနေပါသည်။');
+          alert('လက်ရှိ Password မှားယွင်းနေပါသည်။');
           return;
         }
-        const newPin = prompt('PIN နံပါတ်အသစ် ရိုက်ထည့်ပါ (အနည်းဆုံး ၄ လုံး):');
+        const newPin = prompt('Password အသစ် ရိုက်ထည့်ပါ (စာလုံး / ဂဏန်း အနည်းဆုံး ၄ လုံး):');
         if (newPin === null) return;
         const trimmedNewPin = newPin.trim();
         if (trimmedNewPin.length < 4) {
-          alert('PIN နံပါတ်သည် အနည်းဆုံး ၄ လုံး ရှိရပါမည်။');
+          alert('Password သည် အနည်းဆုံး ၄ လုံး ရှိရပါမည်။');
           return;
         }
-        const confirmPin = prompt('PIN နံပါတ်အသစ်ကို ထပ်မံအတည်ပြု ရိုက်ထည့်ပါ:');
+        const confirmPin = prompt('Password အသစ်ကို ထပ်မံအတည်ပြု ရိုက်ထည့်ပါ:');
         if (confirmPin === null) return;
         if (confirmPin.trim() !== trimmedNewPin) {
-          alert('PIN နံပါတ် နှစ်ခု မတူညီပါ။ ပြန်လည်ကြိုးစားပါ။');
+          alert('Password နှစ်ခု မတူညီပါ။ ပြန်လည်ကြိုးစားပါ။');
           return;
         }
         setOwnerPin(trimmedNewPin);
-        alert('ပိုင်ရှင် PIN အသစ်ကို သိမ်းဆည်းပြီးပါပြီ။');
+        alert('ပိုင်ရှင် Password အသစ်ကို သိမ်းဆည်းပြီးပါပြီ။');
       };
+
       window.changeActiveRole = function (newRole) {
         const current = getUiRole();
         const roleSwitcher = document.getElementById('roleSwitcher');
@@ -1003,11 +2038,11 @@
           return;
         }
         if (newRole === 'owner' && current !== 'owner') {
-          const enteredPin = prompt('ပိုင်ရှင် (Owner) အဖြစ် ပြောင်းရန် PIN နံပါတ် ရိုက်ထည့်ပါ:');
+          const enteredPin = prompt('ပိုင်ရှင် (Owner) အဖြစ် ပြောင်းရန် Password ရိုက်ထည့်ပါ:');
           if (enteredPin !== null && enteredPin.trim() === getOwnerPin()) {
             setRoleDirectly('owner');
           } else {
-            alert('PIN မှားယွင်းနေပါသည်။ ဝန်ထမ်း (Staff) အဖြစ်သာ ဆက်လက်အသုံးပြုနိုင်ပါသည်။');
+            alert('Password မှားယွင်းနေပါသည်။ ဝန်ထမ်း (Staff) အဖြစ်သာ ဆက်လက်အသုံးပြုနိုင်ပါသည်။');
             if (roleSwitcher) roleSwitcher.value = 'staff';
             setRoleDirectly('staff');
           }
@@ -1015,6 +2050,7 @@
         }
         setRoleDirectly(newRole);
       };
+
       window.switchRoleWithPin = function () {
         const current = getUiRole();
         if (current === 'owner') {
@@ -1023,64 +2059,1011 @@
           window.changeActiveRole('owner');
         }
       };
-      const originalSwitchTab = window.switchTab;
+
+      // 4 Main Tab Navigation
       window.switchTab = function (tabName) {
-        if (tabName === 'purchase' && getUiRole() !== 'owner') {
-          alert('အဝယ်စာရင်းကို ပိုင်ရှင် (Owner) တစ်ဦးတည်းသာ ကြည့်/ပြင်နိုင်ပါသည်။');
+        const map = {
+          pos: { view: 'viewPos', tab: 'tabPos', display: 'grid' },
+          stock: { view: 'viewStock', tab: 'tabStock', display: 'block' },
+          vouchers: { view: 'viewVouchers', tab: 'tabVouchers', display: 'block' },
+          reports: { view: 'viewReports', tab: 'tabReports', display: 'block' }
+        };
+        const chosen = map[tabName] ? tabName : 'pos';
+
+        Object.entries(map).forEach(([key, cfg]) => {
+          const viewEl = document.getElementById(cfg.view);
+          const tabEl = document.getElementById(cfg.tab);
+          if (viewEl) viewEl.style.display = key === chosen ? cfg.display : 'none';
+          if (tabEl) tabEl.classList.toggle('active', key === chosen);
+        });
+
+        renderAllViews();
+      };
+
+      // Product Modal & CRUD
+      window.openProductModal = function (productId) {
+        if (getUiRole() !== 'owner') {
+          alert('ပစ္စည်းထည့်/ပြင်ခွင့်ကို ပိုင်ရှင် (Owner) သာ ခွင့်ပြုထားပါသည်။');
           return;
         }
-        if (typeof originalSwitchTab === 'function') {
-          originalSwitchTab(tabName);
+        const modal = document.getElementById('productModal');
+        const title = document.getElementById('productModalTitle');
+        const idInput = document.getElementById('editProductId');
+        const nameInput = document.getElementById('prodName');
+        const costInput = document.getElementById('prodCost');
+        const priceInput = document.getElementById('prodPrice');
+        const stockInput = document.getElementById('prodStock');
+        const lowInput = document.getElementById('prodLowLimit');
+
+        if (productId) {
+          const prod = getProducts().find((p) => String(p.id) === String(productId));
+          if (!prod) return;
+          title.textContent = 'ပစ္စည်းအချက်အလက် ပြင်ရန်';
+          idInput.value = prod.id;
+          nameInput.value = prod.name;
+          costInput.value = prod.cost;
+          priceInput.value = prod.price;
+          stockInput.value = prod.stock;
+          lowInput.value = prod.lowStockLimit;
         } else {
-          const viewPos = document.getElementById('viewPos');
-          const viewSales = document.getElementById('viewSales');
-          const viewPurchase = document.getElementById('viewPurchase');
-          const tabPos = document.getElementById('tabPos');
-          const tabSales = document.getElementById('tabSales');
-          const tabPurchase = document.getElementById('tabPurchase');
-          if (viewPos) viewPos.style.display = tabName === 'pos' ? '' : 'none';
-          if (viewSales) viewSales.style.display = tabName === 'sales' ? '' : 'none';
-          if (viewPurchase) viewPurchase.style.display = tabName === 'purchase' ? '' : 'none';
-          if (tabPos) tabPos.classList.toggle('active', tabName === 'pos');
-          if (tabSales) tabSales.classList.toggle('active', tabName === 'sales');
-          if (tabPurchase) tabPurchase.classList.toggle('active', tabName === 'purchase');
+          title.textContent = 'ပစ္စည်းအသစ်ထည့်ရန်';
+          idInput.value = '';
+          nameInput.value = '';
+          costInput.value = '0';
+          priceInput.value = '0';
+          stockInput.value = '0';
+          lowInput.value = '5';
         }
-        applyRoleUI(getUiRole());
+        if (modal) modal.classList.add('open');
       };
-      function hookCompleteOrderForCashier() {
-        const originalCompleteOrder = window.completeOrder;
-        if (typeof originalCompleteOrder === 'function' && !originalCompleteOrder._cashierHooked) {
-          const wrappedCompleteOrder = function () {
-            const receiptArea = document.getElementById('receiptArea');
-            let orderIdText = '';
-            if (receiptArea) {
-              const match = (receiptArea.textContent || '').match(/(?:INV|ORD|RCP|ဘောက်ချာ)[^\s\n]*/i);
-              if (match) orderIdText = match[0].trim();
-            }
-            saveSaleCashierForCurrentOrder(orderIdText);
-            const result = originalCompleteOrder.apply(this, arguments);
-            setTimeout(() => {
-              injectCashierIntoSalesHistory();
-              if (typeof window.triggerCloudPush === 'function') window.triggerCloudPush();
-            }, 80);
-            return result;
+
+      window.closeProductModal = function () {
+        const modal = document.getElementById('productModal');
+        if (modal) modal.classList.remove('open');
+      };
+
+      window.saveProduct = function () {
+        if (getUiRole() !== 'owner') {
+          alert('ပိုင်ရှင် (Owner) သာ ပစ္စည်းသိမ်းဆည်းနိုင်ပါသည်။');
+          return;
+        }
+        const idVal = document.getElementById('editProductId').value.trim();
+        const nameVal = document.getElementById('prodName').value.trim();
+        const costVal = Math.max(0, Number(document.getElementById('prodCost').value) || 0);
+        const priceVal = Math.max(0, Number(document.getElementById('prodPrice').value) || 0);
+        const stockVal = Math.max(0, Math.floor(Number(document.getElementById('prodStock').value) || 0));
+        const lowVal = Math.max(0, Math.floor(Number(document.getElementById('prodLowLimit').value) || 0));
+
+        if (!nameVal) {
+          alert('ပစ္စည်းအမည် ရိုက်ထည့်ပါ။');
+          return;
+        }
+
+        const list = getProducts();
+        if (idVal) {
+          const idx = list.findIndex((p) => String(p.id) === idVal);
+          if (idx !== -1) {
+            list[idx] = { ...list[idx], name: nameVal, cost: costVal, price: priceVal, stock: stockVal, lowStockLimit: lowVal };
+          }
+        } else {
+          list.push({
+            id: 'PRD-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+            name: nameVal,
+            cost: costVal,
+            price: priceVal,
+            stock: stockVal,
+            lowStockLimit: lowVal
+          });
+        }
+
+        saveProducts(list);
+        closeProductModal();
+        renderAllViews();
+        notifyCloud();
+      };
+
+      window.deleteProduct = function (productId) {
+        if (getUiRole() !== 'owner') {
+          alert('ပစ္စည်းဖျက်ခွင့်ကို ပိုင်ရှင် (Owner) သာ ခွင့်ပြုထားပါသည်။');
+          return;
+        }
+        if (!confirm('ဤပစ္စည်းကို ဖျက်မှာ သေချာပါသလား?')) return;
+        const next = getProducts().filter((p) => String(p.id) !== String(productId));
+        saveProducts(next);
+        cart = cart.filter((c) => String(c.id) !== String(productId));
+        renderAllViews();
+        notifyCloud();
+      };
+
+      // POS Cart & Payment
+      window.addToCart = function (productId) {
+        const prod = getProducts().find((p) => String(p.id) === String(productId));
+        if (!prod) return;
+        if (prod.stock <= 0) {
+          alert('"' + prod.name + '" လက်ကျန်ကုန်နေပါသည်။ Stock & Purchase တွင် လက်ကျန်ထည့်ပါ။');
+          return;
+        }
+        const existing = cart.find((c) => String(c.id) === String(prod.id));
+        if (existing) {
+          if (existing.qty + 1 > prod.stock) {
+            alert('လက်ကျန် (' + prod.stock + ') ထက် ကျော်လွန်ဝယ်ယူ၍ မရပါ။');
+            return;
+          }
+          existing.qty += 1;
+          existing.price = prod.price;
+          existing.cost = prod.cost;
+        } else {
+          cart.push({
+            id: prod.id,
+            name: prod.name,
+            price: prod.price,
+            cost: prod.cost,
+            qty: 1
+          });
+        }
+        renderCart();
+      };
+
+      window.updateCartQty = function (productId, delta) {
+        const idx = cart.findIndex((c) => String(c.id) === String(productId));
+        if (idx === -1) return;
+        const prod = getProducts().find((p) => String(p.id) === String(productId));
+        const maxStock = prod ? prod.stock : cart[idx].qty;
+        const nextQty = cart[idx].qty + delta;
+        if (nextQty <= 0) {
+          cart.splice(idx, 1);
+        } else if (nextQty > maxStock) {
+          alert('လက်ကျန် (' + maxStock + ') ထက် မကျော်နိုင်ပါ။');
+          return;
+        } else {
+          cart[idx].qty = nextQty;
+        }
+        renderCart();
+      };
+
+      window.clearCart = function () {
+        cart = [];
+        const dEl = document.getElementById('discountInput');
+        const tEl = document.getElementById('taxInput');
+        const pEl = document.getElementById('paidInput');
+        const cEl = document.getElementById('creditCustomerName');
+        if (dEl) dEl.value = '0';
+        if (tEl) tEl.value = '0';
+        if (pEl) pEl.value = '0';
+        if (cEl) cEl.value = '';
+        window.setPaymentMethod('Cash');
+        renderCart();
+      };
+
+      window.setPaymentMethod = function (method) {
+        paymentMethod = method;
+        document.getElementById('payBtnCash').classList.toggle('active', method === 'Cash');
+        document.getElementById('payBtnTransfer').classList.toggle('active', method === 'KBZPay-Bank');
+        document.getElementById('payBtnCredit').classList.toggle('active', method === 'Credit');
+        const creditBox = document.getElementById('creditCustomerBox');
+        if (creditBox) creditBox.classList.toggle('show', method === 'Credit');
+        renderCart();
+      };
+
+      function calculateCartTotals() {
+        const subtotal = cart.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.qty) || 0), 0);
+        const discount = Math.max(0, Number(document.getElementById('discountInput')?.value) || 0);
+        const taxableBase = Math.max(0, subtotal - discount);
+        const taxPct = Math.max(0, Number(document.getElementById('taxInput')?.value) || 0);
+        const taxAmount = (taxableBase * taxPct) / 100;
+        const total = Math.max(0, taxableBase + taxAmount);
+        const paid = Math.max(0, Number(document.getElementById('paidInput')?.value) || 0);
+
+        let change = 0;
+        let creditDue = 0;
+        if (paymentMethod === 'Credit') {
+          creditDue = Math.max(0, total - paid);
+          change = Math.max(0, paid - total);
+        } else {
+          change = Math.max(0, paid - total);
+          creditDue = 0;
+        }
+        return { subtotal, discount, taxPct, taxAmount, total, paid, change, creditDue };
+      }
+
+      window.renderCart = function () {
+        const listEl = document.getElementById('cartList');
+        if (!listEl) return;
+
+        if (!cart.length) {
+          listEl.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:20px 8px;">ဘယ်ဘက်မှ ပစ္စည်းကို နှိပ်၍ စာရင်းထည့်ပါ။</div>';
+        } else {
+          listEl.innerHTML = cart
+            .map(
+              (item) =>
+                '<div class="cart-item-row">' +
+                '<div>' +
+                '<div style="font-weight:700; font-size:13.5px;">' + escapeHtml(item.name) + '</div>' +
+                '<div style="font-size:12px; color:var(--text-muted);">' + formatKs(item.price) + ' × ' + item.qty + ' = <strong>' + formatKs(item.price * item.qty) + '</strong></div>' +
+                '</div>' +
+                '<div class="cart-qty-controls">' +
+                '<button type="button" class="btn-sm" onclick="updateCartQty(\'' + escapeHtml(item.id) + '\', -1)">−</button>' +
+                '<span class="cart-qty-badge">' + item.qty + '</span>' +
+                '<button type="button" class="btn-sm" onclick="updateCartQty(\'' + escapeHtml(item.id) + '\', 1)">+</button>' +
+                '<button type="button" class="btn-sm btn-danger" onclick="updateCartQty(\'' + escapeHtml(item.id) + '\', -999999)">✕</button>' +
+                '</div>' +
+                '</div>'
+            )
+            .join('');
+        }
+
+        const t = calculateCartTotals();
+        document.getElementById('subtotalText').textContent = formatKs(t.subtotal);
+        document.getElementById('taxAmountText').textContent = formatKs(t.taxAmount);
+        document.getElementById('totalText').textContent = formatKs(t.total);
+        document.getElementById('changeText').textContent = formatKs(t.change);
+
+        const creditDueRow = document.getElementById('creditDueRow');
+        const creditDueText = document.getElementById('creditDueText');
+        if (creditDueRow && creditDueText) {
+          creditDueRow.style.display = paymentMethod === 'Credit' ? 'flex' : 'none';
+          creditDueText.textContent = formatKs(t.creditDue);
+        }
+      };
+
+      window.renderProducts = function () {
+        renderLowStockAlert('posLowStockBanner');
+        const grid = document.getElementById('productsGrid');
+        if (!grid) return;
+        const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+        const isOwner = getUiRole() === 'owner';
+        const items = getProducts().filter((p) => !q || p.name.toLowerCase().includes(q));
+
+        if (!items.length) {
+          grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:24px;">ပစ္စည်းစာရင်း မရှိသေးပါ။ Stock &amp; Purchase မှ ပစ္စည်းထည့်ပါ။</div>';
+          return;
+        }
+
+        grid.innerHTML = items
+          .map((p) => {
+            const isOut = p.stock <= 0;
+            const isLow = !isOut && p.stock <= p.lowStockLimit;
+            const pillClass = isOut ? 'stock-pill empty' : isLow ? 'stock-pill low' : 'stock-pill';
+            const pillText = isOut ? 'လက်ကျန်ကုန်' : 'လက်ကျန် ' + p.stock;
+            const cardClass = 'pos-product-card' + (isOut ? ' out-of-stock' : '') + (isLow ? ' low-stock' : '');
+            return (
+              '<div class="' + cardClass + '" onclick="addToCart(\'' + escapeHtml(p.id) + '\')">' +
+              '<div>' +
+              '<div class="pos-product-name">' + escapeHtml(p.name) + '</div>' +
+              '<div class="pos-product-price" style="margin-top:4px;">' + formatKs(p.price) + '</div>' +
+              '</div>' +
+              '<div class="pos-product-meta">' +
+              '<span class="' + pillClass + '">' + pillText + '</span>' +
+              (isOwner ? '<span>ဝယ် ' + formatKs(p.cost) + '</span>' : '') +
+              '</div>' +
+              (isOwner
+                ? '<div class="pos-card-actions" onclick="event.stopPropagation();">' +
+                  '<button type="button" class="btn-sm" style="flex:1;" onclick="openProductModal(\'' + escapeHtml(p.id) + '\')">ပြင်</button>' +
+                  '<button type="button" class="btn-sm btn-danger" onclick="deleteProduct(\'' + escapeHtml(p.id) + '\')">ဖျက်</button>' +
+                  '</div>'
+                : '') +
+              '</div>'
+            );
+          })
+          .join('');
+      };
+
+      function buildReceiptHtml(saleObj, isPreview) {
+        const shopName = getShopName();
+        const logoData = getShopLogo();
+        const cashier = saleObj.cashier || getCashierName();
+        const rowsHtml = (saleObj.items || [])
+          .map(
+            (it) =>
+              '<tr>' +
+              '<td>' + escapeHtml(it.name) + ' × ' + it.qty + '</td>' +
+              '<td>' + formatKs(it.price * it.qty) + '</td>' +
+              '</tr>'
+          )
+          .join('');
+
+        return (
+          '<div class="receipt-shop-header">' +
+          (logoData ? '<img class="receipt-shop-logo" src="' + logoData + '" alt="Shop Logo" style="display:block;" />' : '') +
+          '<p class="receipt-shop-name">' + escapeHtml(shopName) + '</p>' +
+          '<div style="font-size:12px; color:#475569; margin-top:2px;">ဘောက်ချာ: <strong>' + escapeHtml(saleObj.voucherNo) + '</strong> • ' + escapeHtml(formatDateTime(saleObj.createdAt)) + '</div>' +
+          '</div>' +
+          '<div class="receipt-cashier-line">' +
+          'ရောင်းသူ ဝန်ထမ်း: ' + escapeHtml(cashier) +
+          ' • ငွေရှင်းစနစ်: ' + escapeHtml(saleObj.paymentMethod) +
+          (saleObj.customerName ? ' • ဝယ်သူ: ' + escapeHtml(saleObj.customerName) : '') +
+          (saleObj.status === 'void' ? ' • <span style="color:#dc2626;">VOID (ပယ်ဖျက်ပြီး)</span>' : '') +
+          '</div>' +
+          '<table class="receipt-table"><thead><tr><th>ပစ္စည်း</th><th>တန်ဖိုး</th></tr></thead><tbody>' +
+          rowsHtml +
+          '</tbody></table>' +
+          '<div style="font-size:13px; display:flex; flex-direction:column; gap:4px; margin-top:8px;">' +
+          '<div style="display:flex; justify-content:space-between;"><span>ပစ္စည်းတန်ဖိုး</span><strong>' + formatKs(saleObj.subtotal) + '</strong></div>' +
+          (saleObj.discount > 0 ? '<div style="display:flex; justify-content:space-between;"><span>လျှော့ဈေး</span><strong>−' + formatKs(saleObj.discount) + '</strong></div>' : '') +
+          (saleObj.taxAmount > 0 ? '<div style="display:flex; justify-content:space-between;"><span>အခွန် (' + saleObj.taxPct + '%)</span><strong>' + formatKs(saleObj.taxAmount) + '</strong></div>' : '') +
+          '<div style="display:flex; justify-content:space-between; font-size:15px; font-weight:700; border-top:1px solid #cbd5e1; padding-top:4px; margin-top:2px;"><span>စုစုပေါင်း</span><span>' + formatKs(saleObj.total) + '</span></div>' +
+          '<div style="display:flex; justify-content:space-between;"><span>ပေးငွေ</span><strong>' + formatKs(saleObj.paid) + '</strong></div>' +
+          (saleObj.change > 0 ? '<div style="display:flex; justify-content:space-between;"><span>ပြန်အမ်းငွေ</span><strong>' + formatKs(saleObj.change) + '</strong></div>' : '') +
+          (saleObj.creditDue > 0 ? '<div style="display:flex; justify-content:space-between; color:#b45309; font-weight:700;"><span>ကျန်ရှိအကြွေး</span><span>' + formatKs(saleObj.creditDue) + '</span></div>' : '') +
+          '</div>' +
+          (isPreview ? '<div style="font-size:11.5px; color:#64748b; margin-top:10px; text-align:center;">* Stock လျှော့ရန် "အရောင်းပြီးစီး" ခလုတ်ကို နှိပ်ပါ *</div>' : '')
+        );
+      }
+
+      window.openReceiptModal = function () {
+        if (!cart.length) {
+          alert('ဘောက်ချာထုတ်ရန် ပစ္စည်းအနည်းဆုံးတစ်ခု ရွေးချယ်ပါ။');
+          return;
+        }
+        const t = calculateCartTotals();
+        const customerName = (document.getElementById('creditCustomerName')?.value || '').trim();
+        if (paymentMethod === 'Credit' && !customerName) {
+          alert('အကြွေး (Credit) ရောင်းချရန် ဝယ်သူအမည် ရိုက်ထည့်ပါ။');
+          return;
+        }
+        const previewSale = {
+          voucherNo: 'VCH-' + String(Date.now()).slice(-6),
+          createdAt: nowIsoLocal(),
+          cashier: getCashierName(),
+          paymentMethod: paymentMethod,
+          customerName: customerName,
+          items: cart.map((c) => ({ ...c })),
+          subtotal: t.subtotal,
+          discount: t.discount,
+          taxPct: t.taxPct,
+          taxAmount: t.taxAmount,
+          total: t.total,
+          paid: t.paid,
+          change: t.change,
+          creditDue: t.creditDue,
+          status: t.creditDue > 0 ? 'credit' : 'paid'
+        };
+        activeReceiptSale = null;
+        document.getElementById('receiptArea').innerHTML = buildReceiptHtml(previewSale, true);
+        document.getElementById('btnCompleteOrder').style.display = 'inline-flex';
+        document.getElementById('receiptModal').classList.add('open');
+      };
+
+      window.viewSavedVoucher = function (saleId) {
+        const found = getSales().find((s) => String(s.id) === String(saleId));
+        if (!found) return;
+        activeReceiptSale = found;
+        document.getElementById('receiptArea').innerHTML = buildReceiptHtml(found, false);
+        document.getElementById('btnCompleteOrder').style.display = 'none';
+        document.getElementById('receiptModal').classList.add('open');
+      };
+
+      window.closeReceiptModal = function () {
+        document.getElementById('receiptModal').classList.remove('open');
+        activeReceiptSale = null;
+      };
+
+      window.shareCurrentReceipt = async function () {
+        const area = document.getElementById('receiptArea');
+        const plainText = area ? (area.innerText || '').trim() : '';
+        if (!plainText) return;
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: getShopName() + ' ဘောက်ချာ', text: plainText });
+            return;
+          } catch (e) {}
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(plainText);
+            alert('ဘောက်ချာစာသားကို Copy ကူးပြီးပါပြီ။ Viber / Telegram / Messenger တွင် Paste ချ၍ ပို့နိုင်ပါသည်။');
+            return;
+          } catch (e) {}
+        }
+        prompt('ဘောက်ချာစာသားကို Copy ယူရန်:', plainText);
+      };
+
+      window.completeOrder = function () {
+        if (!cart.length) {
+          closeReceiptModal();
+          return;
+        }
+        const t = calculateCartTotals();
+        const customerName = (document.getElementById('creditCustomerName')?.value || '').trim();
+        if (paymentMethod === 'Credit' && !customerName) {
+          alert('အကြွေးဝယ်ယူသူ အမည် ရိုက်ထည့်ပါ။');
+          return;
+        }
+
+        const productsList = getProducts();
+        for (const item of cart) {
+          const prod = productsList.find((p) => String(p.id) === String(item.id));
+          if (!prod || prod.stock < item.qty) {
+            alert('"' + item.name + '" လက်ကျန်မလုံလောက်ပါ။');
+            return;
+          }
+        }
+
+        for (const item of cart) {
+          const prod = productsList.find((p) => String(p.id) === String(item.id));
+          if (prod) {
+            prod.stock = Math.max(0, prod.stock - item.qty);
+          }
+        }
+        saveProducts(productsList);
+
+        const voucherNo = 'VCH-' + String(Date.now()).slice(-6);
+        const saleRecord = {
+          id: 'SALE-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          voucherNo: voucherNo,
+          createdAt: nowIsoLocal(),
+          cashier: getCashierName(),
+          paymentMethod: paymentMethod,
+          customerName: customerName,
+          items: cart.map((c) => ({
+            id: c.id,
+            name: c.name,
+            price: Number(c.price) || 0,
+            cost: Number(c.cost) || 0,
+            qty: Number(c.qty) || 0
+          })),
+          subtotal: t.subtotal,
+          discount: t.discount,
+          taxPct: t.taxPct,
+          taxAmount: t.taxAmount,
+          total: t.total,
+          paid: t.paid,
+          change: t.change,
+          creditDue: t.creditDue,
+          status: t.creditDue > 0 ? 'credit' : 'paid'
+        };
+
+        const salesList = getSales();
+        salesList.unshift(saleRecord);
+        saveSales(salesList);
+        saveSaleCashierForCurrentOrder(voucherNo);
+
+        window.clearCart();
+        closeReceiptModal();
+        renderAllViews();
+        notifyCloud();
+      };
+
+      // Void Voucher & Restore Stock
+      window.voidVoucher = function (saleId) {
+        if (getUiRole() !== 'owner') {
+          alert('ဘောက်ချာ Void (ပြန်ဖျက်) ပြုလုပ်ခွင့်ကို ပိုင်ရှင် (Owner) သာ ခွင့်ပြုထားပါသည်။');
+          return;
+        }
+        const salesList = getSales();
+        const idx = salesList.findIndex((s) => String(s.id) === String(saleId));
+        if (idx === -1) return;
+        const sale = salesList[idx];
+        if (sale.status === 'void') {
+          alert('ဤဘောက်ချာသည် Void ဖြစ်ပြီးသား ဖြစ်ပါသည်။');
+          return;
+        }
+        if (!confirm('ဘောက်ချာ ' + sale.voucherNo + ' ကို Void ပြန်ဖျက်ပြီး ပစ္စည်းလက်ကျန် (Stock) ပြန်တိုးမှာ သေချာပါသလား?')) {
+          return;
+        }
+
+        const productsList = getProducts();
+        for (const item of sale.items || []) {
+          const prod = productsList.find((p) => String(p.id) === String(item.id));
+          if (prod) {
+            prod.stock = (Number(prod.stock) || 0) + (Number(item.qty) || 0);
+          } else {
+            productsList.push({
+              id: item.id || ('PRD-' + Date.now() + Math.random()),
+              name: item.name,
+              cost: Number(item.cost) || 0,
+              price: Number(item.price) || 0,
+              stock: Number(item.qty) || 0,
+              lowStockLimit: 5
+            });
+          }
+        }
+        saveProducts(productsList);
+
+        salesList[idx] = {
+          ...sale,
+          status: 'void',
+          creditDue: 0,
+          voidedAt: nowIsoLocal()
+        };
+        saveSales(salesList);
+
+        renderAllViews();
+        notifyCloud();
+      };
+
+      // Credit Payment Modal & Recording
+      window.openCreditPayModal = function (saleId) {
+        const sale = getSales().find((s) => String(s.id) === String(saleId));
+        if (!sale || sale.status === 'void') return;
+        const due = Number(sale.creditDue) || 0;
+        if (due <= 0) {
+          alert('ဤဘောက်ချာအတွက် အကြွေးကျန်ငွေ မရှိတော့ပါ။');
+          return;
+        }
+        document.getElementById('creditSaleId').value = sale.id;
+        document.getElementById('creditSaleInfo').innerHTML =
+          '<div><strong>ဘောက်ချာ:</strong> ' + escapeHtml(sale.voucherNo) + '</div>' +
+          '<div><strong>ဝယ်သူ:</strong> ' + escapeHtml(sale.customerName || '-') + '</div>' +
+          '<div><strong>ကျန်ရှိအကြွေး:</strong> <strong style="color:#b45309;">' + formatKs(due) + '</strong></div>';
+        document.getElementById('creditPayAmount').value = due;
+        document.getElementById('creditPayAmount').max = due;
+        document.getElementById('creditPayNote').value = 'အကြွေးဆပ်သည်';
+        document.getElementById('creditPayModal').classList.add('open');
+      };
+
+      window.closeCreditPayModal = function () {
+        document.getElementById('creditPayModal').classList.remove('open');
+      };
+
+      window.submitCreditPayment = function () {
+        const saleId = document.getElementById('creditSaleId').value;
+        const payAmt = Number(document.getElementById('creditPayAmount').value) || 0;
+        const note = (document.getElementById('creditPayNote').value || '').trim() || 'အကြွေးဆပ်သည်';
+
+        if (payAmt <= 0) {
+          alert('ဆပ်သည့် ငွေပမာဏ ရိုက်ထည့်ပါ။');
+          return;
+        }
+
+        const salesList = getSales();
+        const idx = salesList.findIndex((s) => String(s.id) === String(saleId));
+        if (idx === -1) return;
+
+        const currentDue = Number(salesList[idx].creditDue) || 0;
+        if (payAmt > currentDue) {
+          alert('ကျန်ရှိအကြွေး (' + formatKs(currentDue) + ') ထက် ကျော်လွန်၍ မရပါ။');
+          return;
+        }
+
+        const nextDue = Math.max(0, currentDue - payAmt);
+        salesList[idx].creditDue = nextDue;
+        salesList[idx].paid = (Number(salesList[idx].paid) || 0) + payAmt;
+        if (nextDue === 0) {
+          salesList[idx].status = 'paid';
+        }
+        saveSales(salesList);
+
+        const logs = getCreditLogs();
+        logs.unshift({
+          id: 'CRD-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          saleId: salesList[idx].id,
+          voucherNo: salesList[idx].voucherNo,
+          customerName: salesList[idx].customerName || '-',
+          amount: payAmt,
+          note: note,
+          createdAt: nowIsoLocal()
+        });
+        saveCreditLogs(logs);
+
+        closeCreditPayModal();
+        renderAllViews();
+        notifyCloud();
+      };
+
+      // Stock & Purchase
+      window.prefillPurchasePrices = function (nameVal) {
+        const cleaned = (nameVal || '').trim().toLowerCase();
+        if (!cleaned) return;
+        const match = getProducts().find((p) => p.name.toLowerCase() === cleaned);
+        if (match) {
+          const costEl = document.getElementById('purchaseUnitCost');
+          const sellEl = document.getElementById('purchaseSellPrice');
+          const lowEl = document.getElementById('purchaseLowLimit');
+          if (costEl) costEl.value = match.cost;
+          if (sellEl) sellEl.value = match.price;
+          if (lowEl) lowEl.value = match.lowStockLimit;
+        }
+      };
+
+      window.handlePurchaseSubmit = function () {
+        if (getUiRole() !== 'owner') {
+          alert('အဝယ်စာရင်း ထည့်သွင်းခွင့်ကို ပိုင်ရှင် (Owner) သာ ခွင့်ပြုထားပါသည်။');
+          return;
+        }
+        const nameVal = (document.getElementById('purchaseProductSelect')?.value || '').trim();
+        const qtyVal = Math.max(1, Math.floor(Number(document.getElementById('purchaseQty')?.value) || 0));
+        const unitCostVal = Math.max(0, Number(document.getElementById('purchaseUnitCost')?.value) || 0);
+        const sellPriceVal = Math.max(0, Number(document.getElementById('purchaseSellPrice')?.value) || 0);
+        const lowLimitVal = Math.max(0, Math.floor(Number(document.getElementById('purchaseLowLimit')?.value) || 5));
+
+        if (!nameVal) {
+          alert('ပစ္စည်းအမည် ရွေးပါ သို့မဟုတ် ရိုက်ထည့်ပါ။');
+          return;
+        }
+
+        const productsList = getProducts();
+        let prod = productsList.find((p) => p.name.toLowerCase() === nameVal.toLowerCase());
+        if (prod) {
+          prod.stock = (Number(prod.stock) || 0) + qtyVal;
+          prod.cost = unitCostVal;
+          if (sellPriceVal > 0) prod.price = sellPriceVal;
+          prod.lowStockLimit = lowLimitVal;
+        } else {
+          prod = {
+            id: 'PRD-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+            name: nameVal,
+            cost: unitCostVal,
+            price: sellPriceVal,
+            stock: qtyVal,
+            lowStockLimit: lowLimitVal
           };
-          wrappedCompleteOrder._cashierHooked = true;
-          window.completeOrder = wrappedCompleteOrder;
+          productsList.push(prod);
         }
-      }
-      function bindDialogRoleButtons() {
-        const btnOwner = document.getElementById('btnDialogOwner');
-        const btnStaff = document.getElementById('btnDialogStaff');
-        if (btnOwner && !btnOwner.dataset.bound) {
-          btnOwner.dataset.bound = '1';
-          btnOwner.addEventListener('click', () => window.selectRoleFromDialog('owner'));
+        saveProducts(productsList);
+
+        const purchasesList = getPurchases();
+        purchasesList.unshift({
+          id: 'PUR-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          productId: prod.id,
+          productName: prod.name,
+          qty: qtyVal,
+          unitCost: unitCostVal,
+          sellPrice: sellPriceVal > 0 ? sellPriceVal : prod.price,
+          totalCost: qtyVal * unitCostVal,
+          createdAt: nowIsoLocal()
+        });
+        savePurchases(purchasesList);
+
+        document.getElementById('purchaseProductSelect').value = '';
+        document.getElementById('purchaseQty').value = '1';
+        renderAllViews();
+        notifyCloud();
+      };
+
+      window.editProductPricesQuick = function (productId) {
+        if (getUiRole() !== 'owner') {
+          alert('ဈေးနှုန်းပြင်ခွင့်ကို ပိုင်ရှင် (Owner) သာ ခွင့်ပြုထားပါသည်။');
+          return;
         }
-        if (btnStaff && !btnStaff.dataset.bound) {
-          btnStaff.dataset.bound = '1';
-          btnStaff.addEventListener('click', () => window.selectRoleFromDialog('staff'));
+        const list = getProducts();
+        const idx = list.findIndex((p) => String(p.id) === String(productId));
+        if (idx === -1) return;
+        const p = list[idx];
+
+        const nextCostRaw = prompt('"' + p.name + '" ၏ ဝယ်ဈေး (Cost Ks) ရိုက်ထည့်ပါ:', String(p.cost));
+        if (nextCostRaw === null) return;
+        const nextPriceRaw = prompt('"' + p.name + '" ၏ ရောင်းဈေး (Price Ks) ရိုက်ထည့်ပါ:', String(p.price));
+        if (nextPriceRaw === null) return;
+
+        const nextCost = Math.max(0, Number(nextCostRaw) || 0);
+        const nextPrice = Math.max(0, Number(nextPriceRaw) || 0);
+
+        list[idx] = { ...p, cost: nextCost, price: nextPrice };
+        saveProducts(list);
+        renderAllViews();
+        notifyCloud();
+      };
+
+      window.editPurchaseRowPrices = function (purchaseId) {
+        if (getUiRole() !== 'owner') {
+          alert('ဈေးနှုန်းပြင်ခွင့်ကို ပိုင်ရှင် (Owner) သာ ခွင့်ပြုထားပါသည်။');
+          return;
         }
-      }
+        const purchasesList = getPurchases();
+        const idx = purchasesList.findIndex((r) => String(r.id) === String(purchaseId));
+        if (idx === -1) return;
+        const row = purchasesList[idx];
+
+        const nextCostRaw = prompt('ဝယ်ဈေး (တစ်ခုချင်း Ks) ပြင်ရန်:', String(row.unitCost));
+        if (nextCostRaw === null) return;
+        const nextSellRaw = prompt('ရောင်းဈေး (တစ်ခုချင်း Ks) ပြင်ရန်:', String(row.sellPrice));
+        if (nextSellRaw === null) return;
+
+        const nextCost = Math.max(0, Number(nextCostRaw) || 0);
+        const nextSell = Math.max(0, Number(nextSellRaw) || 0);
+        const qty = Number(row.qty) || 0;
+
+        purchasesList[idx] = {
+          ...row,
+          unitCost: nextCost,
+          sellPrice: nextSell,
+          totalCost: qty * nextCost
+        };
+        savePurchases(purchasesList);
+
+        const productsList = getProducts();
+        const pIdx = productsList.findIndex(
+          (p) => String(p.id) === String(row.productId) || p.name.toLowerCase() === String(row.productName || '').toLowerCase()
+        );
+        if (pIdx !== -1) {
+          productsList[pIdx].cost = nextCost;
+          if (nextSell > 0) productsList[pIdx].price = nextSell;
+          saveProducts(productsList);
+        }
+
+        renderAllViews();
+        notifyCloud();
+      };
+
+      window.renderStockAndPurchase = function () {
+        renderLowStockAlert('stockLowAlertBox');
+        const isOwner = getUiRole() === 'owner';
+        const productsList = getProducts();
+
+        const datalist = document.getElementById('purchaseProductDatalist');
+        if (datalist) {
+          datalist.innerHTML = productsList.map((p) => '<option value="' + escapeHtml(p.name) + '"></option>').join('');
+        }
+
+        const q = (document.getElementById('stockSearchInput')?.value || '').trim().toLowerCase();
+        const filterMode = document.getElementById('stockFilterSelect')?.value || 'all';
+
+        const filteredProducts = productsList.filter((p) => {
+          const matchText = !q || p.name.toLowerCase().includes(q);
+          if (!matchText) return false;
+          if (filterMode === 'low') return p.stock <= p.lowStockLimit;
+          if (filterMode === 'out') return p.stock <= 0;
+          return true;
+        });
+
+        const invBody = document.getElementById('stockInventoryBody');
+        if (invBody) {
+          if (!filteredProducts.length) {
+            invBody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">ပစ္စည်းမရှိပါ။</td></tr>';
+          } else {
+            invBody.innerHTML = filteredProducts
+              .map((p) => {
+                const isOut = p.stock <= 0;
+                const isLow = !isOut && p.stock <= p.lowStockLimit;
+                const badgeClass = isOut ? 'status-badge status-void' : isLow ? 'status-badge status-credit' : 'status-badge status-paid';
+                const badgeText = isOut ? 'လက်ကျန်ကုန်' : isLow ? 'Low Stock' : 'ပုံမှန်';
+                return (
+                  '<tr>' +
+                  '<td><strong>' + escapeHtml(p.name) + '</strong></td>' +
+                  '<td>' + formatKs(p.cost) + '</td>' +
+                  '<td><strong>' + formatKs(p.price) + '</strong></td>' +
+                  '<td><strong>' + p.stock + '</strong></td>' +
+                  '<td>≤ ' + p.lowStockLimit + '</td>' +
+                  '<td><span class="' + badgeClass + '">' + badgeText + '</span></td>' +
+                  '<td><div class="action-cell-group">' +
+                  (isOwner
+                    ? '<button type="button" class="btn-sm" onclick="editProductPricesQuick(\'' + escapeHtml(p.id) + '\')">ဈေးပြင်</button>' +
+                      '<button type="button" class="btn-sm" onclick="openProductModal(\'' + escapeHtml(p.id) + '\')">ပြင်</button>' +
+                      '<button type="button" class="btn-sm btn-danger" onclick="deleteProduct(\'' + escapeHtml(p.id) + '\')">ဖျက်</button>'
+                    : '<span style="font-size:12px; color:var(--text-muted);">Owner သာ ပြင်နိုင်</span>') +
+                  '</div></td>' +
+                  '</tr>'
+                );
+              })
+              .join('');
+          }
+        }
+
+        const purBody = document.getElementById('purchaseHistoryBody');
+        if (purBody) {
+          const purchasesList = getPurchases();
+          if (!purchasesList.length) {
+            purBody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">အဝယ်မှတ်တမ်း မရှိသေးပါ။</td></tr>';
+          } else {
+            purBody.innerHTML = purchasesList
+              .map(
+                (r) =>
+                  '<tr>' +
+                  '<td>' + escapeHtml(formatDateTime(r.createdAt)) + '</td>' +
+                  '<td><strong>' + escapeHtml(r.productName) + '</strong></td>' +
+                  '<td>' + r.qty + '</td>' +
+                  '<td>' + formatKs(r.unitCost) + '</td>' +
+                  '<td>' + formatKs(r.sellPrice) + '</td>' +
+                  '<td><strong>' + formatKs(r.totalCost) + '</strong></td>' +
+                  '<td>' +
+                  (isOwner
+                    ? '<button type="button" class="btn-sm" onclick="editPurchaseRowPrices(\'' + escapeHtml(r.id) + '\')">ဝယ်/ရောင်း ဈေးပြင်</button>'
+                    : '<span style="font-size:12px; color:var(--text-muted);">Owner သာ</span>') +
+                  '</td>' +
+                  '</tr>'
+              )
+              .join('');
+          }
+        }
+      };
+
+      window.renderVouchersAndCredit = function () {
+        const salesList = getSales();
+        const creditLogs = getCreditLogs();
+        const isOwner = getUiRole() === 'owner';
+
+        const activeSales = salesList.filter((s) => s.status !== 'void');
+        const totalCreditDue = activeSales.reduce((sum, s) => sum + (Number(s.creditDue) || 0), 0);
+        const totalCreditCollected = creditLogs.reduce((sum, l) => sum + (Number(l.amount) || 0), 0);
+
+        document.getElementById('voucherCountText').textContent = String(activeSales.length);
+        document.getElementById('totalCreditDueText').textContent = formatKs(totalCreditDue);
+        document.getElementById('totalCreditCollectedText').textContent = formatKs(totalCreditCollected);
+
+        const q = (document.getElementById('voucherSearchInput')?.value || '').trim().toLowerCase();
+        const filterVal = document.getElementById('voucherFilterSelect')?.value || 'all';
+
+        const filteredSales = salesList.filter((s) => {
+          if (filterVal === 'credit' && (s.status === 'void' || (Number(s.creditDue) || 0) <= 0)) return false;
+          if (filterVal === 'paid' && (s.status === 'void' || (Number(s.creditDue) || 0) > 0)) return false;
+          if (filterVal === 'void' && s.status !== 'void') return false;
+          if (!q) return true;
+          const itemsText = (s.items || []).map((i) => i.name).join(' ').toLowerCase();
+          return (
+            String(s.voucherNo || '').toLowerCase().includes(q) ||
+            String(s.customerName || '').toLowerCase().includes(q) ||
+            String(s.cashier || '').toLowerCase().includes(q) ||
+            itemsText.includes(q)
+          );
+        });
+
+        const salesBody = document.getElementById('salesHistoryBody');
+        if (salesBody) {
+          if (!filteredSales.length) {
+            salesBody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">ဘောက်ချာစာရင်း မရှိပါ။</td></tr>';
+          } else {
+            salesBody.innerHTML = filteredSales
+              .map((s) => {
+                const isVoid = s.status === 'void';
+                const due = isVoid ? 0 : Number(s.creditDue) || 0;
+                const statusHtml = isVoid
+                  ? '<span class="status-badge status-void">VOID</span>'
+                  : due > 0
+                  ? '<span class="status-badge status-credit">အကြွေးကျန် ' + formatKs(due) + '</span>'
+                  : '<span class="status-badge status-paid">ရှင်းပြီး</span>';
+
+                const itemsSummary = (s.items || []).map((i) => escapeHtml(i.name) + '×' + i.qty).join(', ');
+                return (
+                  '<tr style="' + (isVoid ? 'opacity:0.65;' : '') + '">' +
+                  '<td><strong>' + escapeHtml(s.voucherNo) + '</strong><div style="margin-top:4px;">' + statusHtml + '</div></td>' +
+                  '<td>' + escapeHtml(formatDateTime(s.createdAt)) + '</td>' +
+                  '<td>' +
+                  '<div>' + itemsSummary + '</div>' +
+                  (s.customerName ? '<div style="font-size:12px; color:#92400e; font-weight:600; margin-top:3px;">ဝယ်သူ: ' + escapeHtml(s.customerName) + '</div>' : '') +
+                  '<div class="history-cashier-tag">ရောင်းသူ: ' + escapeHtml(s.cashier || '-') + '</div>' +
+                  '</td>' +
+                  '<td>' + escapeHtml(s.paymentMethod || 'Cash') + '</td>' +
+                  '<td><strong>' + formatKs(s.total) + '</strong>' +
+                  (s.discount > 0 ? '<div style="font-size:11.5px; color:var(--text-muted);">လျှော့ဈေး −' + formatKs(s.discount) + '</div>' : '') +
+                  '</td>' +
+                  '<td><div class="action-cell-group">' +
+                  '<button type="button" class="btn-sm btn-primary" onclick="viewSavedVoucher(\'' + escapeHtml(s.id) + '\')">ကြည့်/Print</button>' +
+                  (due > 0 && !isVoid
+                    ? '<button type="button" class="btn-sm btn-success" onclick="openCreditPayModal(\'' + escapeHtml(s.id) + '\')">အကြွေးဆပ်</button>'
+                    : '') +
+                  (!isVoid && isOwner
+                    ? '<button type="button" class="btn-sm btn-danger" onclick="voidVoucher(\'' + escapeHtml(s.id) + '\')">Void</button>'
+                    : '') +
+                  '</div></td>' +
+                  '</tr>'
+                );
+              })
+              .join('');
+          }
+        }
+
+        const credBody = document.getElementById('creditPaymentHistoryBody');
+        if (credBody) {
+          if (!creditLogs.length) {
+            credBody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">အကြွေးဆပ် မှတ်တမ်း မရှိသေးပါ။</td></tr>';
+          } else {
+            credBody.innerHTML = creditLogs
+              .map(
+                (l) =>
+                  '<tr>' +
+                  '<td>' + escapeHtml(formatDateTime(l.createdAt)) + '</td>' +
+                  '<td><strong>' + escapeHtml(l.voucherNo) + '</strong></td>' +
+                  '<td>' + escapeHtml(l.customerName) + '</td>' +
+                  '<td><strong style="color:var(--success);">+' + formatKs(l.amount) + '</strong></td>' +
+                  '<td>' + escapeHtml(l.note) + '</td>' +
+                  '</tr>'
+              )
+              .join('');
+          }
+        }
+      };
+
+      window.renderReports = function () {
+        renderLowStockAlert('reportsLowStockBox');
+        const period = document.getElementById('reportPeriodSelect')?.value || 'daily';
+        const now = new Date();
+
+        const inPeriod = (isoOrMs) => {
+          if (period === 'all') return true;
+          if (period === 'daily') return isSameDay(isoOrMs, now);
+          if (period === 'monthly') return isSameMonth(isoOrMs, now);
+          return true;
+        };
+
+        const salesInPeriod = getSales().filter((s) => s.status !== 'void' && inPeriod(s.createdAt));
+        const purchasesInPeriod = getPurchases().filter((p) => inPeriod(p.createdAt));
+
+        const salesTotal = salesInPeriod.reduce((sum, s) => sum + (Number(s.total) || 0), 0);
+        const purchaseTotal = purchasesInPeriod.reduce((sum, p) => sum + (Number(p.totalCost) || 0), 0);
+
+        let cogsTotal = 0;
+        for (const s of salesInPeriod) {
+          for (const it of s.items || []) {
+            cogsTotal += (Number(it.cost) || 0) * (Number(it.qty) || 0);
+          }
+        }
+
+        const grossProfit = salesTotal - cogsTotal;
+        const creditDueTotal = getSales()
+          .filter((s) => s.status !== 'void')
+          .reduce((sum, s) => sum + (Number(s.creditDue) || 0), 0);
+
+        document.getElementById('repSalesTotal').textContent = formatKs(salesTotal);
+        document.getElementById('repPurchaseTotal').textContent = formatKs(purchaseTotal);
+        document.getElementById('repCogsTotal').textContent = formatKs(cogsTotal);
+        document.getElementById('repGrossProfit').textContent = formatKs(grossProfit);
+        document.getElementById('repCreditDue').textContent = formatKs(creditDueTotal);
+
+        const methods = ['Cash', 'KBZPay-Bank', 'Credit'];
+        const payBody = document.getElementById('reportPaymentBreakdownBody');
+        if (payBody) {
+          payBody.innerHTML = methods
+            .map((m) => {
+              const list = salesInPeriod.filter((s) => (s.paymentMethod || 'Cash') === m);
+              const sumTotal = list.reduce((a, b) => a + (Number(b.total) || 0), 0);
+              const sumPaid = list.reduce((a, b) => a + (Number(b.paid) || 0), 0);
+              const sumDue = list.reduce((a, b) => a + (Number(b.creditDue) || 0), 0);
+              return (
+                '<tr>' +
+                '<td><strong>' + escapeHtml(m) + '</strong></td>' +
+                '<td>' + list.length + '</td>' +
+                '<td><strong>' + formatKs(sumTotal) + '</strong></td>' +
+                '<td>' + formatKs(sumPaid) + '</td>' +
+                '<td>' + formatKs(sumDue) + '</td>' +
+                '</tr>'
+              );
+            })
+            .join('');
+        }
+      };
+
+      window.renderAllViews = function () {
+        renderProducts();
+        renderCart();
+        renderStockAndPurchase();
+        renderVouchersAndCredit();
+        renderReports();
+      };
+
+      // Backup / Restore JSON
+      window.exportData = function () {
+        const payload = {
+          exportedAt: nowIsoLocal(),
+          shopName: getShopName(),
+          products: getProducts(),
+          sales: getSales(),
+          purchases: getPurchases(),
+          creditLogs: getCreditLogs()
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'kmt-pos-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+        a.click();
+        URL.revokeObjectURL(url);
+      };
+
+      window.importData = function (event) {
+        const file = event && event.target && event.target.files && event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            if (Array.isArray(parsed.products)) saveProducts(parsed.products);
+            if (Array.isArray(parsed.sales)) saveSales(parsed.sales);
+            if (Array.isArray(parsed.purchases)) savePurchases(parsed.purchases);
+            if (Array.isArray(parsed.creditLogs)) saveCreditLogs(parsed.creditLogs);
+            if (parsed.shopName) localStorage.setItem(SHOP_NAME_STORAGE_KEY, parsed.shopName);
+            applyShopBranding();
+            renderAllViews();
+            notifyCloud();
+            alert('Backup Data ကို ပြန်လည်ထည့်သွင်းပြီးပါပြီ။');
+          } catch (err) {
+            alert('JSON ဖိုင် ဖတ်မရပါ။');
+          }
+        };
+        reader.readAsText(file);
+        event.target.value = '';
+      };
+
       function initRoleSystem() {
         if (!localStorage.getItem(ROLE_STORAGE_KEY)) {
           localStorage.setItem(ROLE_STORAGE_KEY, 'owner');
@@ -1088,32 +3071,12 @@
         if (!localStorage.getItem(CASHIER_STORAGE_KEY)) {
           localStorage.setItem(CASHIER_STORAGE_KEY, getUiRole() === 'owner' ? 'ပိုင်ရှင်' : 'ဝန်ထမ်း ၁');
         }
-        bindDialogRoleButtons();
-        bindOwnerPinControls();
-        openRoleDialogEveryVisit();
         applyRoleUI(getUiRole());
         applyShopBranding();
-        hookCompleteOrderForCashier();
-        injectCashierIntoSalesHistory();
-        observeReceiptAndHistory();
-        const grid = document.getElementById('productsGrid');
-        if (grid && typeof MutationObserver !== 'undefined') {
-          const observer = new MutationObserver(() => {
-            hideStaffRestrictedButtons();
-          });
-          observer.observe(grid, { childList: true, subtree: true });
-        }
+        renderAllViews();
+        showEntryOverlay();
       }
-      window.addEventListener('pageshow', () => {
-        bindDialogRoleButtons();
-        bindOwnerPinControls();
-        openRoleDialogEveryVisit();
-      });
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') {
-          window.showEntryRoleDialog();
-        }
-      });
+
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initRoleSystem);
       } else {
@@ -1121,6 +3084,8 @@
       }
     })();
   </script>
+
+  <!-- Firebase Auth & Cloud Firestore Sync (Untouched) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
     import {
@@ -1139,6 +3104,7 @@
       getDoc,
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
     const firebaseConfig = {
       apiKey: "AIzaSyBvH8mLhzqdKRgZtgXdlXqNCGwbH_RC4Pw",
       authDomain: "kmt-pos.firebaseapp.com",
@@ -1148,12 +3114,15 @@
       appId: "1:850602795214:web:ac9838361fee7630c2b09f",
       measurementId: "G-S3F0PBKHVY"
     };
+
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
     const googleProvider = new GoogleAuthProvider();
+
     let unsubscribeSync = null;
     let isApplyingCloudData = false;
+
     const SYNCABLE_KEYS = [
       "kmt_pos_shop_name",
       "kmt_pos_cashier_name",
@@ -1161,11 +3130,14 @@
       "kmt_pos_products",
       "kmt_pos_sales",
       "kmt_pos_purchases",
+      "kmt_pos_credit_logs",
       "products",
       "sales",
       "purchases"
     ];
+
     getRedirectResult(auth).catch(() => {});
+
     function updateSyncBadge(text) {
       const el = document.getElementById("syncStatus");
       const banner = document.getElementById("cloudAccountBanner");
@@ -1176,6 +3148,7 @@
         banner.textContent = text;
       }
     }
+
     function collectLocalStorageSnapshot() {
       const data = {};
       for (const key of SYNCABLE_KEYS) {
@@ -1186,6 +3159,7 @@
       }
       return data;
     }
+
     function applyCloudSnapshotToLocal(cloudData) {
       if (!cloudData || !cloudData.storage) return;
       isApplyingCloudData = true;
@@ -1203,6 +3177,7 @@
         if (cashierInput && cloudData.storage.kmt_pos_cashier_name && document.activeElement !== cashierInput) {
           cashierInput.value = cloudData.storage.kmt_pos_cashier_name;
         }
+        if (typeof window.renderAllViews === "function") window.renderAllViews();
         if (typeof window.renderProducts === "function") window.renderProducts();
         if (typeof window.renderSalesHistory === "function") window.renderSalesHistory();
         if (typeof window.renderPurchaseHistory === "function") window.renderPurchaseHistory();
@@ -1210,6 +3185,7 @@
         isApplyingCloudData = false;
       }
     }
+
     async function pushSnapshotToCloud(uid) {
       if (isApplyingCloudData) return;
       try {
@@ -1226,12 +3202,14 @@
         updateSyncBadge("Sync Error");
       }
     }
+
     window.triggerCloudPush = function () {
       const user = auth.currentUser;
       if (user && !isApplyingCloudData) {
         pushSnapshotToCloud(user.uid);
       }
     };
+
     function startCloudListener(uid) {
       if (unsubscribeSync) unsubscribeSync();
       const userDocRef = doc(db, "kmt_pos_users", uid);
@@ -1242,6 +3220,7 @@
         updateSyncBadge("Live Sync");
       });
     }
+
     window.googleLoginPos = async function () {
       try {
         updateSyncBadge("Signing in...");
@@ -1254,6 +3233,7 @@
         updateSyncBadge("Login Failed");
       }
     };
+
     window.googleLogoutPos = async function () {
       try {
         if (unsubscribeSync) unsubscribeSync();
@@ -1263,6 +3243,7 @@
         alert("Logout Error: " + err.message);
       }
     };
+
     window.syncAllFromCloud = async function () {
       const user = auth.currentUser;
       if (!user) {
@@ -1276,6 +3257,7 @@
       }
       await pushSnapshotToCloud(user.uid);
     };
+
     onAuthStateChanged(auth, async (user) => {
       const authSection = document.getElementById("firebaseAuthSection");
       const quickBtn = document.getElementById("btnQuickLogin");
@@ -1289,7 +3271,7 @@
             '<div style="font-size:12px;color:#0f172a;word-break:break-all;">Google: <strong>' +
             (user.email || user.displayName) +
             '</strong></div>' +
-            '<button onclick="googleLogoutPos()">Google Logout ထွက်မည်</button>';
+            '<button type="button" onclick="googleLogoutPos()">Google Logout ထွက်မည်</button>';
         }
         startCloudListener(user.uid);
         await pushSnapshotToCloud(user.uid);
@@ -1304,7 +3286,7 @@
         }
         if (authSection) {
           authSection.innerHTML =
-            '<button class="btn-primary" onclick="googleLoginPos()">Google ဖြင့် Login ဝင်မည်</button>';
+            '<button type="button" class="btn-primary" onclick="googleLoginPos()">Google ဖြင့် Login ဝင်မည်</button>';
         }
         updateSyncBadge("Local Mode");
       }

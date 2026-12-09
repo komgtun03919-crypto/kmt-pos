@@ -1,0 +1,1314 @@
+﻿<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KMT POS System</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .top-system-bar {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 6px 16px;
+      font-size: 13px;
+      font-weight: bold;
+      letter-spacing: 0.3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .nav-tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .nav-tab.active { background: #2563eb; color: #fff; }
+    .badge-role { padding: 4px 10px; border-radius: 999px; font-size: 12px; background: #e2e8f0; color: #0f172a; font-weight: bold; }
+    .history-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    .history-table th, .history-table td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; font-size: 14px; }
+    .role-select { padding: 6px 8px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 13px; background: #fff; }
+    .cashier-box { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; background: #f8fafc; padding: 8px 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 13px; }
+    .cashier-box input { padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 13px; flex: 1; min-width: 120px; }
+    .brand-header-wrap { display: flex; align-items: center; gap: 10px; }
+    .shop-logo-img { width: 38px; height: 38px; object-fit: contain; border-radius: 6px; background: #fff; padding: 2px; border: 1px solid #cbd5e1; display: none; }
+    .receipt-shop-header { text-align: center; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px dashed #94a3b8; }
+    .receipt-shop-logo { max-width: 72px; max-height: 56px; object-fit: contain; display: none; margin: 0 auto 4px; }
+    .receipt-shop-name { font-size: 16px; font-weight: bold; margin: 0; }
+    .receipt-cashier-line { margin: 6px 0 10px; padding-bottom: 6px; border-bottom: 1px dashed #94a3b8; font-size: 13px; font-weight: bold; }
+    .history-cashier-tag { display: inline-block; margin-top: 4px; padding: 2px 7px; border-radius: 4px; background: #eff6ff; color: #1d4ed8; font-size: 12px; font-weight: bold; }
+    .shop-settings-panel { display: none; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; margin-top: 10px; }
+    .shop-settings-row { display: flex; flex-direction: column; gap: 8px; }
+    .shop-settings-row input[type="text"] { padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; width: 100%; box-sizing: border-box; }
+    .purchase-form-box { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin-bottom: 16px; }
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 999;
+    }
+    .drawer-backdrop.open { display: block; }
+    .side-drawer {
+      position: fixed;
+      top: 0;
+      right: -360px;
+      width: 340px;
+      max-width: 90vw;
+      height: 100vh;
+      background: #ffffff;
+      box-shadow: -6px 0 24px rgba(0, 0, 0, 0.16);
+      z-index: 1000;
+      padding: 16px;
+      overflow-y: auto;
+      transition: right 0.22s ease;
+      box-sizing: border-box;
+    }
+    .side-drawer.open { right: 0; }
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .drawer-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .drawer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .drawer-section button,
+    .shop-settings-row button {
+      width: 100%;
+      text-align: left;
+    }
+    body.staff-mode .owner-only { display: none !important; }
+    #entryRoleDialog {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.85), rgba(30, 58, 138, 0.82));
+      backdrop-filter: blur(6px);
+    }
+    #entryRoleDialog.is-hidden {
+      display: none;
+    }
+    .role-dialog-box {
+      width: 100%;
+      max-width: 390px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 24px 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      text-align: center;
+      border: 1px solid #e2e8f0;
+    }
+    .role-dialog-top-icon {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 12px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #eff6ff, #dbeafe);
+      color: #1d4ed8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.16);
+    }
+    .role-dialog-title {
+      margin: 0 0 6px;
+      font-size: 19px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .role-dialog-desc {
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      color: #475569;
+      line-height: 1.5;
+    }
+    .role-choice-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .role-choice-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .role-choice-card:active {
+      transform: scale(0.98);
+    }
+    .role-card-owner {
+      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.28);
+    }
+    .role-card-staff {
+      background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+      color: #0f172a;
+      border: 1.5px solid #cbd5e1;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+    }
+    .role-icon-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .role-card-owner .role-icon-badge {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+    }
+    .role-card-staff .role-icon-badge {
+      background: #0ea5e9;
+      color: #ffffff;
+    }
+    .role-text-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .role-name-main {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .role-name-sub {
+      font-size: 12.5px;
+      opacity: 0.9;
+    }
+    .owner-pin-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      text-align: left;
+    }
+    .owner-pin-box.is-hidden {
+      display: none;
+    }
+    .owner-pin-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+    .owner-pin-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .owner-pin-input {
+      width: 100%;
+      padding: 10px 42px 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #94a3b8;
+      font-size: 15px;
+      background: #ffffff;
+      color: #0f172a;
+      box-sizing: border-box;
+    }
+    .owner-pin-eye-btn {
+      position: absolute;
+      right: 6px;
+      background: transparent;
+      border: none;
+      color: #475569;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .owner-pin-error {
+      margin: 6px 0 0;
+      font-size: 12px;
+      color: #dc2626;
+      min-height: 16px;
+    }
+    .owner-pin-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .owner-pin-actions button {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="entryRoleDialog" role="dialog" aria-modal="true" aria-labelledby="entryRoleDialogTitle">
+    <div class="role-dialog-box">
+      <div class="role-dialog-top-icon" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+      </div>
+      <h2 id="entryRoleDialogTitle" class="role-dialog-title">အသုံးပြုမည့် အခန်းကဏ္ဍ ရွေးချယ်ပါ</h2>
+      <p class="role-dialog-desc">ဆိုင်ရှင် သို့မဟုတ် ဝန်ထမ်းကို ရွေးချယ်ပြီးမှ POS စနစ်ထဲ ဝင်ရောက်ပါ။</p>
+      <div class="role-choice-list">
+        <button type="button" id="btnDialogOwner" class="role-choice-card role-card-owner">
+          <span class="role-icon-badge" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l7.1-1.01L12 2z"></path>
+            </svg>
+          </span>
+          <span class="role-text-group">
+            <span class="role-name-main">ဆိုင်ရှင် (Owner)</span>
+            <span class="role-name-sub">စီမံခန့်ခွဲမှု၊ အဝယ်စာရင်းနှင့် ဆိုင်ပြင်ဆင်မှု</span>
+          </span>
+        </button>
+        <button type="button" id="btnDialogStaff" class="role-choice-card role-card-staff">
+          <span class="role-icon-badge" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </span>
+          <span class="role-text-group">
+            <span class="role-name-main">ဝန်ထမ်း (Staff)</span>
+            <span class="role-name-sub">အရောင်းစာရင်းနှင့် ဘောက်ချာထုတ်ခြင်း</span>
+          </span>
+        </button>
+      </div>
+
+      <div id="ownerPinBox" class="owner-pin-box is-hidden">
+        <label for="entryOwnerPinInput" class="owner-pin-label">ဆိုင်ရှင် (Owner) Password / PIN ရိုက်ထည့်ပါ</label>
+        <div class="owner-pin-input-wrap">
+          <input type="password" id="entryOwnerPinInput" class="owner-pin-input" placeholder="Password / PIN" autocomplete="off" />
+          <button type="button" id="btnToggleOwnerPinEye" class="owner-pin-eye-btn" aria-label="Password ပြရန်/ဖွက်ရန်">
+            <svg id="iconPinEye" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+        <p id="entryOwnerPinError" class="owner-pin-error"></p>
+        <div class="owner-pin-actions">
+          <button type="button" id="btnCancelOwnerPin">မလုပ်တော့ပါ</button>
+          <button type="button" id="btnConfirmOwnerPin" class="btn-primary">ဝင်မည်</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="topSystemBar" class="top-system-bar no-print">
+    <span>KMT POS System</span>
+    <span id="cloudAccountBanner" style="font-size: 12px; font-weight: normal; color: #cbd5e1;">Local Mode</span>
+  </div>
+  <div id="posApp" style="display: block;">
+    <header class="no-print">
+      <div class="brand-header-wrap">
+        <img id="headerShopLogo" class="shop-logo-img" alt="Shop Logo" />
+        <h1 id="headerShopName">ဆိုင်အမည်</h1>
+      </div>
+      <div class="header-actions" style="display:flex; gap:8px; align-items:center;">
+        <button id="btnQuickLogin" class="btn-primary" onclick="googleLoginPos()">Google Login</button>
+        <button id="btnOpenDrawer" onclick="toggleDrawer(true)">☰ စီမံခန့်ခွဲရန်</button>
+      </div>
+    </header>
+    <div id="drawerBackdrop" class="drawer-backdrop no-print" onclick="toggleDrawer(false)"></div>
+    <aside id="controlDrawer" class="side-drawer no-print" aria-label="Control Drawer">
+      <div class="drawer-head">
+        <strong>စီမံခန့်ခွဲမှု Drawer</strong>
+        <button onclick="toggleDrawer(false)">✕ ပိတ်မည်</button>
+      </div>
+      <div id="firebaseAuthSection" class="drawer-section">
+        <button class="btn-primary" onclick="googleLoginPos()">Google ဖြင့် Login ဝင်မည်</button>
+      </div>
+      <div class="drawer-section">
+        <div class="drawer-row">
+          <span id="userBadge" class="badge-role">ပိုင်ရှင် (Owner)</span>
+          <span id="syncStatus" class="muted" style="font-size: 12px;">Local Mode</span>
+        </div>
+        <select id="roleSwitcher" class="role-select" onchange="changeActiveRole(this.value)" title="အသုံးပြုသူ ရွေးရန်">
+          <option value="owner">ပိုင်ရှင် (Owner)</option>
+          <option value="staff">ဝန်ထမ်း (Staff)</option>
+        </select>
+        <button id="btnRoleToggle" class="btn-danger" onclick="switchRoleWithPin()">ဝန်ထမ်းသို့ပြောင်းမည်</button>
+      </div>
+      <div class="drawer-section">
+        <div class="cashier-box" title="ဘောက်ချာတွင် ထည့်မည့် ရောင်းသူဝန်ထမ်းအမည်">
+          <span>ရောင်းသူ:</span>
+          <select id="cashierPreset" class="role-select" onchange="selectCashierPreset(this.value)">
+            <option value="">ရွေးရန်...</option>
+            <option value="ဝန်ထမ်း ၁">ဝန်ထမ်း ၁</option>
+            <option value="ဝန်ထမ်း ၂">ဝန်ထမ်း ၂</option>
+            <option value="ဝန်ထမ်း ၃">ဝန်ထမ်း ၃</option>
+            <option value="ပိုင်ရှင်">ပိုင်ရှင်</option>
+          </select>
+          <input type="text" id="cashierNameInput" placeholder="အမည်ရိုက်ထည့်ရန်" oninput="updateCashierName(this.value)" />
+        </div>
+      </div>
+      <div class="drawer-section owner-only">
+        <button id="btnShopSettings" onclick="toggleShopSettings()">ဆိုင်ပြင်ဆင်မည်</button>
+        <div id="shopSettingsPanel" class="shop-settings-panel">
+          <div class="shop-settings-row">
+            <strong>ဆိုင်အမည်နှင့် Logo:</strong>
+            <input type="text" id="shopNameInput" placeholder="ဆိုင်အမည် ရိုက်ထည့်ပါ" oninput="updateShopName(this.value)" />
+            <label style="font-size: 13px;">Logo ရွေးရန်:
+              <input type="file" id="shopLogoInput" accept="image/*" onchange="handleShopLogoUpload(event)" />
+            </label>
+            <button onclick="removeShopLogo()">Logo ဖျက်မည်</button>
+            <button onclick="toggleShopSettings()">ပိတ်မည်</button>
+          </div>
+        </div>
+        <button id="btnAddProduct" class="btn-primary" onclick="openProductModal(); toggleDrawer(false);">+ ပစ္စည်းထည့်မည်</button>
+        <button id="btnChangePin" onclick="changeOwnerPin()">PIN ပြောင်းမည်</button>
+        <button id="btnRefreshCloud" onclick="syncAllFromCloud()">Cloud နှင့် ချိတ်ဆက်သိမ်းမည်</button>
+        <button id="btnExportData" onclick="exportData()">Backup (JSON)</button>
+        <button id="btnRestoreData" onclick="document.getElementById('importFile').click()">Restore</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
+      </div>
+    </aside>
+    <div class="no-print" style="padding: 12px 16px 0;">
+      <div class="nav-tabs">
+        <button id="tabPos" class="nav-tab active" onclick="switchTab('pos')">အရောင်း (POS)</button>
+        <button id="tabSales" class="nav-tab" onclick="switchTab('sales')">ဘောက်ချာစာရင်း</button>
+        <button id="tabPurchase" class="nav-tab owner-only" onclick="switchTab('purchase')" style="display:inline-block;">အဝယ်စာရင်း (Owner)</button>
+      </div>
+    </div>
+    <main id="viewPos" class="layout no-print">
+      <section class="panel">
+        <div class="toolbar">
+          <input type="search" id="searchInput" placeholder="ပစ္စည်းအမည် ရှာရန်..." oninput="renderProducts()" />
+        </div>
+        <div id="productsGrid" class="products-grid"></div>
+      </section>
+      <section class="panel">
+        <h2 style="margin: 0 0 12px; font-size: 18px;">ဝယ်ယူသည့်စာရင်း</h2>
+        <div id="cartList" class="cart-list"></div>
+        <div class="summary">
+          <div class="summary-row">
+            <span>ပစ္စည်းတန်ဖိုး (Subtotal)</span>
+            <strong id="subtotalText">0 Ks</strong>
+          </div>
+          <div class="summary-row">
+            <label for="taxInput">အခွန် (Tax %)</label>
+            <input type="number" id="taxInput" value="0" min="0" max="100" step="0.5" style="width: 90px; text-align: right;" oninput="renderCart()" />
+          </div>
+          <div class="summary-row">
+            <span>အခွန်ငွေ (Tax Amount)</span>
+            <span id="taxAmountText">0 Ks</strong>
+          </div>
+          <div class="summary-row total">
+            <span>ကျသင့်ငွေစုစုပေါင်း (Total)</span>
+            <span id="totalText">0 Ks</strong>
+          </div>
+          <div class="summary-row">
+            <label for="paidInput">ပေးငွေ (Cash Received)</label>
+            <input type="number" id="paidInput" value="0" min="0" step="100" style="width: 130px; text-align: right;" oninput="renderCart()" />
+          </div>
+          <div class="summary-row">
+            <span>ပြန်အမ်းငွေ (Change)</span>
+            <strong id="changeText">0 Ks</strong>
+          </div>
+        </div>
+        <div class="cart-buttons">
+          <button class="btn-danger" onclick="clearCart()">စာရင်းရှင်းမည်</button>
+          <button class="btn-success" onclick="openReceiptModal()">ဘောက်ချာထုတ်မည်</button>
+        </div>
+      </section>
+    </main>
+    <section id="viewSales" class="panel no-print" style="display: none; margin: 16px;">
+      <h2 style="margin-top: 0;">သိမ်းဆည်းထားသော ဘောက်ချာစာရင်း</h2>
+      <div style="overflow-x: auto;">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>ဘောက်ချာနံပါတ်</th>
+              <th>ရက်စွဲ/အချိန်</th>
+              <th>ပစ္စည်းများ</th>
+              <th>စုစုပေါင်း</th>
+              <th>လုပ်ဆောင်ချက်</th>
+            </tr>
+          </thead>
+          <tbody id="salesHistoryBody"></tbody>
+        </table>
+      </div>
+    </section>
+    <section id="viewPurchase" class="panel no-print owner-only" style="display: none; margin: 16px;">
+      <h2 style="margin-top: 0;">အဝယ်စာရင်း / လက်ကျန်ထည့်သွင်းခြင်း (Owner သာ)</h2>
+      <div id="purchaseOwnerOnlyBox" class="purchase-form-box">
+        <div class="form-group" style="margin: 0;">
+          <label for="purchaseProductSelect">ပစ္စည်းရွေးရန် / ပစ္စည်းသစ်ရိုက်ရန်</label>
+          <input type="text" id="purchaseProductSelect" list="purchaseProductDatalist" placeholder="ရှိပြီးသားရွေးပါ သို့မဟုတ် အသစ်ရိုက်ပါ" style="padding: 8px; min-width: 220px;" />
+          <datalist id="purchaseProductDatalist"></datalist>
+        </div>
+        <div class="form-group" style="margin: 0;">
+          <label for="purchaseQty">အရေအတွက်</label>
+          <input type="number" id="purchaseQty" min="1" value="1" style="width: 100px;" />
+        </div>
+        <div class="form-group" style="margin: 0;">
+          <label for="purchaseUnitCost">ဝယ်ဈေး (တစ်ခုချင်း)</label>
+          <input type="number" id="purchaseUnitCost" min="0" value="0" style="width: 130px;" />
+        </div>
+        <div class="form-group" style="margin: 0;">
+          <label for="purchaseSellPrice">ရောင်းဈေး (တစ်ခုချင်း)</label>
+          <input type="number" id="purchaseSellPrice" min="0" value="0" style="width: 130px;" />
+        </div>
+        <button id="btnSavePurchase" class="btn-primary" onclick="handlePurchaseSubmit()">အဝယ်စာရင်း သိမ်းမည်</button>
+      </div>
+      <div style="overflow-x: auto;">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>ရက်စွဲ/အချိန်</th>
+              <th>ပစ္စည်းအမည်</th>
+              <th>အရေအတွက်</th>
+              <th>ဝယ်ဈေး</th>
+              <th>ရောင်းဈေး</th>
+              <th>စုစုပေါင်းကုန်ကျငွေ</th>
+              <th>ဈေးပြင်ရန်</th>
+            </tr>
+          </thead>
+          <tbody id="purchaseHistoryBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <div id="productModal" class="modal-backdrop no-print">
+    <div class="modal">
+      <h3 id="productModalTitle" style="margin-top: 0;">ပစ္စည်းအသစ်ထည့်ရန်</h3>
+      <input type="hidden" id="editProductId" />
+      <div class="form-group">
+        <label for="prodName">ပစ္စည်းအမည်</label>
+        <input type="text" id="prodName" placeholder="ဥပမာ - ရေသန့် (1L)" />
+      </div>
+      <div class="form-group">
+        <label for="prodPrice">ရောင်းဈေး (Ks)</label>
+        <input type="number" id="prodPrice" min="0" step="50" placeholder="ဥပမာ - 1000" />
+      </div>
+      <div class="form-group">
+        <label for="prodStock">လက်ကျန် (Stock)</label>
+        <input type="number" id="prodStock" min="0" step="1" placeholder="ဥပမာ - 20" />
+      </div>
+      <div class="modal-footer">
+        <button onclick="closeProductModal()">မလုပ်တော့ပါ</button>
+        <button class="btn-primary" onclick="saveProduct()">သိမ်းမည်</button>
+      </div>
+    </div>
+  </div>
+  <div id="receiptModal" class="modal-backdrop">
+    <div class="modal" id="printSection">
+      <div id="receiptArea"></div>
+      <div class="modal-footer no-print">
+        <button onclick="closeReceiptModal()">ပိတ်မည်</button>
+        <button class="btn-primary" onclick="window.print()">ပရင့်ထုတ်မည်</button>
+        <button class="btn-success" onclick="completeOrder()">အရောင်းပြီးစီး</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function setupOwnerAndStaffRoles() {
+      const ROLE_STORAGE_KEY = 'kmt_pos_active_role';
+      const PIN_STORAGE_KEY = 'kmt_pos_owner_pin';
+      const CASHIER_STORAGE_KEY = 'kmt_pos_cashier_name';
+      const SHOP_NAME_STORAGE_KEY = 'kmt_pos_shop_name';
+      const SHOP_LOGO_STORAGE_KEY = 'kmt_pos_shop_logo';
+      const SALE_CASHIER_MAP_KEY = 'kmt_pos_sale_cashiers';
+      const DEFAULT_PIN = '1234';
+      const DEFAULT_SHOP_NAME = 'ဆိုင်အမည်';
+      let isInjectingReceiptMeta = false;
+      let isInjectingSalesHistory = false;
+      let observersStarted = false;
+      window.currentRole = 'owner';
+      window.activeRole = 'owner';
+      window.userRole = 'owner';
+      window.role = 'owner';
+      window.isOwner = function () { return true; };
+      window.getCurrentRole = function () { return 'owner'; };
+      window.getRole = function () { return 'owner'; };
+      window.toggleDrawer = function (open) {
+        const drawer = document.getElementById('controlDrawer');
+        const backdrop = document.getElementById('drawerBackdrop');
+        if (!drawer || !backdrop) return;
+        const shouldOpen = typeof open === 'boolean' ? open : !drawer.classList.contains('open');
+        drawer.classList.toggle('open', shouldOpen);
+        backdrop.classList.toggle('open', shouldOpen);
+      };
+      function getOwnerPin() {
+        const savedPin = localStorage.getItem(PIN_STORAGE_KEY);
+        return savedPin && savedPin.trim() !== '' ? savedPin.trim() : DEFAULT_PIN;
+      }
+      function setOwnerPin(newPin) {
+        localStorage.setItem(PIN_STORAGE_KEY, newPin.trim());
+      }
+      function getUiRole() {
+        const saved = localStorage.getItem(ROLE_STORAGE_KEY);
+        return saved === 'staff' ? 'staff' : 'owner';
+      }
+      function getShopName() {
+        const saved = localStorage.getItem(SHOP_NAME_STORAGE_KEY);
+        return saved && saved.trim() !== '' ? saved.trim() : DEFAULT_SHOP_NAME;
+      }
+      function getShopLogo() {
+        return localStorage.getItem(SHOP_LOGO_STORAGE_KEY) || '';
+      }
+      function getSaleCashierMap() {
+        try {
+          const raw = localStorage.getItem(SALE_CASHIER_MAP_KEY);
+          const parsed = raw ? JSON.parse(raw) : {};
+          return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch (e) {
+          return {};
+        }
+      }
+      function saveSaleCashierForCurrentOrder(orderIdText) {
+        const cashier = getCashierName();
+        const map = getSaleCashierMap();
+        if (orderIdText) {
+          map[orderIdText] = cashier;
+        }
+        map.__latest__ = cashier;
+        try {
+          localStorage.setItem(SALE_CASHIER_MAP_KEY, JSON.stringify(map));
+        } catch (e) {}
+        if (typeof window.triggerCloudPush === 'function') {
+          window.triggerCloudPush();
+        }
+      }
+      function applyShopBranding() {
+        const shopName = getShopName();
+        const logoData = getShopLogo();
+        const headerName = document.getElementById('headerShopName');
+        const headerLogo = document.getElementById('headerShopLogo');
+        const shopNameInput = document.getElementById('shopNameInput');
+        if (headerName) headerName.textContent = shopName;
+        if (shopNameInput && document.activeElement !== shopNameInput) {
+          shopNameInput.value = shopName;
+        }
+        if (headerLogo) {
+          if (logoData) {
+            headerLogo.src = logoData;
+            headerLogo.style.display = 'inline-block';
+          } else {
+            headerLogo.removeAttribute('src');
+            headerLogo.style.display = 'none';
+          }
+        }
+        injectReceiptHeaderAndCashier();
+      }
+      window.toggleShopSettings = function () {
+        if (getUiRole() !== 'owner') {
+          alert('ဆိုင်အမည်နှင့် Logo ပြင်ခွင့်ကို ပိုင်ရှင် (Owner) တစ်ဦးတည်းသာ ခွင့်ပြုထားပါသည်။');
+          return;
+        }
+        const panel = document.getElementById('shopSettingsPanel');
+        if (!panel) return;
+        const isOpen = panel.style.display === 'block';
+        panel.style.display = isOpen ? 'none' : 'block';
+      };
+      window.updateShopName = function (val) {
+        if (getUiRole() !== 'owner') return;
+        const cleaned = (val || '').trim();
+        if (cleaned) {
+          localStorage.setItem(SHOP_NAME_STORAGE_KEY, cleaned);
+        } else {
+          localStorage.removeItem(SHOP_NAME_STORAGE_KEY);
+        }
+        applyShopBranding();
+        if (typeof window.triggerCloudPush === 'function') window.triggerCloudPush();
+      };
+      window.handleShopLogoUpload = function (event) {
+        if (getUiRole() !== 'owner') return;
+        const file = event && event.target && event.target.files && event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const result = e && e.target && e.target.result;
+          if (typeof result === 'string') {
+            try {
+              localStorage.setItem(SHOP_LOGO_STORAGE_KEY, result);
+              applyShopBranding();
+              if (typeof window.triggerCloudPush === 'function') window.triggerCloudPush();
+            } catch (err) {
+              alert('Logo ပုံဖိုင် အရွယ်အစား ကြီးနေပါသည်။ ပုံသေးတစ်ပုံ ရွေးပါ။');
+            }
+          }
+        };
+        reader.readAsDataURL(file);
+      };
+      window.removeShopLogo = function () {
+        if (getUiRole() !== 'owner') return;
+        localStorage.removeItem(SHOP_LOGO_STORAGE_KEY);
+        const logoInput = document.getElementById('shopLogoInput');
+        if (logoInput) logoInput.value = '';
+        applyShopBranding();
+        if (typeof window.triggerCloudPush === 'function') window.triggerCloudPush();
+      };
+      function getCashierName() {
+        const saved = localStorage.getItem(CASHIER_STORAGE_KEY);
+        if (saved && saved.trim() !== '') return saved.trim();
+        return getUiRole() === 'owner' ? 'ပိုင်ရှင်' : 'ဝန်ထမ်း ၁';
+      }
+      function syncCashierInputs() {
+        const name = getCashierName();
+        const input = document.getElementById('cashierNameInput');
+        const preset = document.getElementById('cashierPreset');
+        if (input && document.activeElement !== input) {
+          input.value = name;
+        }
+        if (preset) {
+          const hasOption = Array.from(preset.options).some((opt) => opt.value === name);
+          preset.value = hasOption ? name : '';
+        }
+      }
+      function injectReceiptHeaderAndCashier() {
+        if (isInjectingReceiptMeta) return;
+        const receiptArea = document.getElementById('receiptArea');
+        if (!receiptArea) return;
+        isInjectingReceiptMeta = true;
+        try {
+          const shopName = getShopName();
+          const logoData = getShopLogo();
+          const cashier = getCashierName();
+          let shopBox = receiptArea.querySelector('.receipt-shop-header');
+          if (!shopBox) {
+            shopBox = document.createElement('div');
+            shopBox.className = 'receipt-shop-header';
+            const logoEl = document.createElement('img');
+            logoEl.className = 'receipt-shop-logo';
+            logoEl.alt = 'Shop Logo';
+            const nameEl = document.createElement('p');
+            nameEl.className = 'receipt-shop-name';
+            shopBox.appendChild(logoEl);
+            shopBox.appendChild(nameEl);
+            receiptArea.insertBefore(shopBox, receiptArea.firstChild);
+          }
+          const logoEl = shopBox.querySelector('.receipt-shop-logo');
+          const nameEl = shopBox.querySelector('.receipt-shop-name');
+          if (logoEl) {
+            if (logoData) {
+              if (logoEl.getAttribute('src') !== logoData) logoEl.src = logoData;
+              logoEl.style.display = 'block';
+            } else {
+              logoEl.removeAttribute('src');
+              logoEl.style.display = 'none';
+            }
+          }
+          if (nameEl && nameEl.textContent !== shopName) {
+            nameEl.textContent = shopName;
+          }
+          const expectedCashierText = 'ရောင်းသူ ဝန်ထမ်း: ' + cashier;
+          let cashierLine = receiptArea.querySelector('.receipt-cashier-line');
+          if (!cashierLine) {
+            cashierLine = document.createElement('div');
+            cashierLine.className = 'receipt-cashier-line';
+            shopBox.insertAdjacentElement('afterend', cashierLine);
+          }
+          if (cashierLine.textContent !== expectedCashierText) {
+            cashierLine.textContent = expectedCashierText;
+          }
+        } finally {
+          isInjectingReceiptMeta = false;
+        }
+      }
+      function injectCashierIntoSalesHistory() {
+        if (isInjectingSalesHistory) return;
+        const tbody = document.getElementById('salesHistoryBody');
+        if (!tbody) return;
+        isInjectingSalesHistory = true;
+        try {
+          const map = getSaleCashierMap();
+          const fallbackCashier = map.__latest__ || getCashierName();
+          const rows = tbody.querySelectorAll('tr');
+          rows.forEach((tr) => {
+            const cells = tr.querySelectorAll('td');
+            if (cells.length < 3) return;
+            const orderKey = (cells[0].textContent || '').trim();
+            const cashierName = (orderKey && map[orderKey]) ? map[orderKey] : fallbackCashier;
+            const targetCell = cells[2];
+            const expectedTagText = 'ရောင်းသူ: ' + cashierName;
+            let tag = targetCell.querySelector('.history-cashier-tag');
+            if (!tag) {
+              tag = document.createElement('div');
+              tag.className = 'history-cashier-tag';
+              targetCell.appendChild(tag);
+            }
+            if (tag.textContent !== expectedTagText) {
+              tag.textContent = expectedTagText;
+            }
+          });
+        } finally {
+          isInjectingSalesHistory = false;
+        }
+      }
+      function observeReceiptAndHistory() {
+        if (observersStarted) return;
+        const receiptArea = document.getElementById('receiptArea');
+        const salesHistoryBody = document.getElementById('salesHistoryBody');
+        if (typeof MutationObserver === 'undefined') return;
+        if (receiptArea) {
+          const receiptObserver = new MutationObserver(() => {
+            injectReceiptHeaderAndCashier();
+          });
+          receiptObserver.observe(receiptArea, { childList: true, subtree: true });
+        }
+        if (salesHistoryBody) {
+          const historyObserver = new MutationObserver(() => {
+            injectCashierIntoSalesHistory();
+          });
+          historyObserver.observe(salesHistoryBody, { childList: true, subtree: true });
+        }
+        observersStarted = true;
+      }
+      window.updateCashierName = function (val) {
+        const cleaned = (val || '').trim();
+        if (cleaned) {
+          localStorage.setItem(CASHIER_STORAGE_KEY, cleaned);
+        } else {
+          localStorage.removeItem(CASHIER_STORAGE_KEY);
+        }
+        syncCashierInputs();
+        injectReceiptHeaderAndCashier();
+        if (typeof window.triggerCloudPush === 'function') window.triggerCloudPush();
+      };
+      window.selectCashierPreset = function (val) {
+        if (!val) return;
+        localStorage.setItem(CASHIER_STORAGE_KEY, val);
+        const input = document.getElementById('cashierNameInput');
+        if (input) input.value = val;
+        injectReceiptHeaderAndCashier();
+        if (typeof window.triggerCloudPush === 'function') window.triggerCloudPush();
+      };
+      function hideStaffRestrictedButtons() {
+        const isOwner = getUiRole() === 'owner';
+        const grid = document.getElementById('productsGrid');
+        if (!grid) return;
+        grid.querySelectorAll('button').forEach((btn) => {
+          const txt = (btn.textContent || '').trim();
+          if (txt.includes('ပြင်') || txt.includes('ဖျက်') || txt.toLowerCase().includes('edit') || txt.toLowerCase().includes('delete')) {
+            btn.style.display = isOwner ? '' : 'none';
+          }
+        });
+      }
+      function applyRoleUI(role) {
+        const isOwner = role === 'owner';
+        document.body.classList.toggle('staff-mode', !isOwner);
+        const posApp = document.getElementById('posApp');
+        const userBadge = document.getElementById('userBadge');
+        const roleSwitcher = document.getElementById('roleSwitcher');
+        const btnRoleToggle = document.getElementById('btnRoleToggle');
+        const tabPurchase = document.getElementById('tabPurchase');
+        const viewPurchase = document.getElementById('viewPurchase');
+        const viewPos = document.getElementById('viewPos');
+        const tabPos = document.getElementById('tabPos');
+        const purchaseOwnerOnlyBox = document.getElementById('purchaseOwnerOnlyBox');
+        const shopSettingsPanel = document.getElementById('shopSettingsPanel');
+        if (posApp) posApp.style.display = 'block';
+        if (userBadge) userBadge.textContent = isOwner ? 'ပိုင်ရှင် (Owner)' : 'ဝန်ထမ်း (Staff)';
+        if (roleSwitcher) roleSwitcher.value = isOwner ? 'owner' : 'staff';
+        if (btnRoleToggle) btnRoleToggle.textContent = isOwner ? 'ဝန်ထမ်းသို့ပြောင်းမည်' : 'ပိုင်ရှင်သို့ပြန်ပြောင်းမည်';
+        if (tabPurchase) tabPurchase.style.display = isOwner ? 'inline-block' : 'none';
+        if (purchaseOwnerOnlyBox) purchaseOwnerOnlyBox.style.display = isOwner ? 'flex' : 'none';
+        if (!isOwner && shopSettingsPanel) shopSettingsPanel.style.display = 'none';
+        if (!isOwner && viewPurchase && viewPurchase.style.display !== 'none') {
+          viewPurchase.style.display = 'none';
+          if (viewPos) viewPos.style.display = '';
+          if (tabPos) tabPos.classList.add('active');
+          if (tabPurchase) tabPurchase.classList.remove('active');
+        }
+        syncCashierInputs();
+        hideStaffRestrictedButtons();
+      }
+      function setRoleDirectly(newRole) {
+        const validRole = newRole === 'staff' ? 'staff' : 'owner';
+        localStorage.setItem(ROLE_STORAGE_KEY, validRole);
+        if (!localStorage.getItem(CASHIER_STORAGE_KEY)) {
+          localStorage.setItem(CASHIER_STORAGE_KEY, validRole === 'owner' ? 'ပိုင်ရှင်' : 'ဝန်ထမ်း ၁');
+        }
+        applyRoleUI(validRole);
+      }
+      function hideOwnerPinBox() {
+        const pinBox = document.getElementById('ownerPinBox');
+        const pinInput = document.getElementById('entryOwnerPinInput');
+        const pinError = document.getElementById('entryOwnerPinError');
+        if (pinBox) pinBox.classList.add('is-hidden');
+        if (pinInput) {
+          pinInput.value = '';
+          pinInput.type = 'password';
+        }
+        if (pinError) pinError.textContent = '';
+        updatePinEyeIcon(false);
+      }
+      function updatePinEyeIcon(isVisible) {
+        const icon = document.getElementById('iconPinEye');
+        if (!icon) return;
+        if (isVisible) {
+          icon.innerHTML = '<path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path><line x1="1" y1="1" x2="23" y2="23"></line>';
+        } else {
+          icon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>';
+        }
+      }
+      function showOwnerPinBox() {
+        const pinBox = document.getElementById('ownerPinBox');
+        const pinInput = document.getElementById('entryOwnerPinInput');
+        const pinError = document.getElementById('entryOwnerPinError');
+        if (pinBox) pinBox.classList.remove('is-hidden');
+        if (pinError) pinError.textContent = '';
+        if (pinInput) {
+          pinInput.value = '';
+          pinInput.type = 'password';
+          updatePinEyeIcon(false);
+          setTimeout(() => pinInput.focus(), 50);
+        }
+      }
+      function submitEntryOwnerPin() {
+        const pinInput = document.getElementById('entryOwnerPinInput');
+        const pinError = document.getElementById('entryOwnerPinError');
+        const entered = pinInput ? pinInput.value.trim() : '';
+        if (!entered) {
+          if (pinError) pinError.textContent = 'Password / PIN ရိုက်ထည့်ပါ။';
+          return;
+        }
+        if (entered !== getOwnerPin()) {
+          if (pinError) pinError.textContent = 'Password / PIN မှားယွင်းနေပါသည်။';
+          if (pinInput) {
+            pinInput.value = '';
+            pinInput.focus();
+          }
+          return;
+        }
+        hideOwnerPinBox();
+        setRoleDirectly('owner');
+        closeRoleDialog();
+      }
+      function bindOwnerPinControls() {
+        const pinInput = document.getElementById('entryOwnerPinInput');
+        const eyeBtn = document.getElementById('btnToggleOwnerPinEye');
+        const cancelBtn = document.getElementById('btnCancelOwnerPin');
+        const confirmBtn = document.getElementById('btnConfirmOwnerPin');
+
+        if (eyeBtn && !eyeBtn.dataset.bound) {
+          eyeBtn.dataset.bound = '1';
+          eyeBtn.addEventListener('click', () => {
+            if (!pinInput) return;
+            const show = pinInput.type === 'password';
+            pinInput.type = show ? 'text' : 'password';
+            updatePinEyeIcon(show);
+            pinInput.focus();
+          });
+        }
+        if (cancelBtn && !cancelBtn.dataset.bound) {
+          cancelBtn.dataset.bound = '1';
+          cancelBtn.addEventListener('click', () => {
+            hideOwnerPinBox();
+          });
+        }
+        if (confirmBtn && !confirmBtn.dataset.bound) {
+          confirmBtn.dataset.bound = '1';
+          confirmBtn.addEventListener('click', () => {
+            submitEntryOwnerPin();
+          });
+        }
+        if (pinInput && !pinInput.dataset.bound) {
+          pinInput.dataset.bound = '1';
+          pinInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              submitEntryOwnerPin();
+            }
+          });
+        }
+      }
+      function closeRoleDialog() {
+        hideOwnerPinBox();
+        const dialog = document.getElementById('entryRoleDialog');
+        if (dialog) dialog.classList.add('is-hidden');
+      }
+      function openRoleDialogEveryVisit() {
+        hideOwnerPinBox();
+        const dialog = document.getElementById('entryRoleDialog');
+        if (dialog) dialog.classList.remove('is-hidden');
+      }
+      window.showEntryRoleDialog = function () {
+        bindDialogRoleButtons();
+        bindOwnerPinControls();
+        openRoleDialogEveryVisit();
+      };
+      window.selectRoleFromDialog = function (chosenRole) {
+        if (chosenRole === 'owner') {
+          showOwnerPinBox();
+        } else {
+          hideOwnerPinBox();
+          setRoleDirectly('staff');
+          closeRoleDialog();
+        }
+      };
+      window.changeOwnerPin = function () {
+        if (getUiRole() !== 'owner') {
+          alert('PIN ပြောင်းခွင့်ကို ပိုင်ရှင် (Owner) တစ်ဦးတည်းသာ ခွင့်ပြုထားပါသည်။');
+          return;
+        }
+        const currentPin = prompt('လက်ရှိ ပိုင်ရှင် PIN နံပါတ်ကို ရိုက်ထည့်ပါ:');
+        if (currentPin === null) return;
+        if (currentPin.trim() !== getOwnerPin()) {
+          alert('လက်ရှိ PIN မှားယွင်းနေပါသည်။');
+          return;
+        }
+        const newPin = prompt('PIN နံပါတ်အသစ် ရိုက်ထည့်ပါ (အနည်းဆုံး ၄ လုံး):');
+        if (newPin === null) return;
+        const trimmedNewPin = newPin.trim();
+        if (trimmedNewPin.length < 4) {
+          alert('PIN နံပါတ်သည် အနည်းဆုံး ၄ လုံး ရှိရပါမည်။');
+          return;
+        }
+        const confirmPin = prompt('PIN နံပါတ်အသစ်ကို ထပ်မံအတည်ပြု ရိုက်ထည့်ပါ:');
+        if (confirmPin === null) return;
+        if (confirmPin.trim() !== trimmedNewPin) {
+          alert('PIN နံပါတ် နှစ်ခု မတူညီပါ။ ပြန်လည်ကြိုးစားပါ။');
+          return;
+        }
+        setOwnerPin(trimmedNewPin);
+        alert('ပိုင်ရှင် PIN အသစ်ကို သိမ်းဆည်းပြီးပါပြီ။');
+      };
+      window.changeActiveRole = function (newRole) {
+        const current = getUiRole();
+        const roleSwitcher = document.getElementById('roleSwitcher');
+        if (newRole === 'staff') {
+          setRoleDirectly('staff');
+          return;
+        }
+        if (newRole === 'owner' && current !== 'owner') {
+          const enteredPin = prompt('ပိုင်ရှင် (Owner) အဖြစ် ပြောင်းရန် PIN နံပါတ် ရိုက်ထည့်ပါ:');
+          if (enteredPin !== null && enteredPin.trim() === getOwnerPin()) {
+            setRoleDirectly('owner');
+          } else {
+            alert('PIN မှားယွင်းနေပါသည်။ ဝန်ထမ်း (Staff) အဖြစ်သာ ဆက်လက်အသုံးပြုနိုင်ပါသည်။');
+            if (roleSwitcher) roleSwitcher.value = 'staff';
+            setRoleDirectly('staff');
+          }
+          return;
+        }
+        setRoleDirectly(newRole);
+      };
+      window.switchRoleWithPin = function () {
+        const current = getUiRole();
+        if (current === 'owner') {
+          setRoleDirectly('staff');
+        } else {
+          window.changeActiveRole('owner');
+        }
+      };
+      const originalSwitchTab = window.switchTab;
+      window.switchTab = function (tabName) {
+        if (tabName === 'purchase' && getUiRole() !== 'owner') {
+          alert('အဝယ်စာရင်းကို ပိုင်ရှင် (Owner) တစ်ဦးတည်းသာ ကြည့်/ပြင်နိုင်ပါသည်။');
+          return;
+        }
+        if (typeof originalSwitchTab === 'function') {
+          originalSwitchTab(tabName);
+        } else {
+          const viewPos = document.getElementById('viewPos');
+          const viewSales = document.getElementById('viewSales');
+          const viewPurchase = document.getElementById('viewPurchase');
+          const tabPos = document.getElementById('tabPos');
+          const tabSales = document.getElementById('tabSales');
+          const tabPurchase = document.getElementById('tabPurchase');
+          if (viewPos) viewPos.style.display = tabName === 'pos' ? '' : 'none';
+          if (viewSales) viewSales.style.display = tabName === 'sales' ? '' : 'none';
+          if (viewPurchase) viewPurchase.style.display = tabName === 'purchase' ? '' : 'none';
+          if (tabPos) tabPos.classList.toggle('active', tabName === 'pos');
+          if (tabSales) tabSales.classList.toggle('active', tabName === 'sales');
+          if (tabPurchase) tabPurchase.classList.toggle('active', tabName === 'purchase');
+        }
+        applyRoleUI(getUiRole());
+      };
+      function hookCompleteOrderForCashier() {
+        const originalCompleteOrder = window.completeOrder;
+        if (typeof originalCompleteOrder === 'function' && !originalCompleteOrder._cashierHooked) {
+          const wrappedCompleteOrder = function () {
+            const receiptArea = document.getElementById('receiptArea');
+            let orderIdText = '';
+            if (receiptArea) {
+              const match = (receiptArea.textContent || '').match(/(?:INV|ORD|RCP|ဘောက်ချာ)[^\s\n]*/i);
+              if (match) orderIdText = match[0].trim();
+            }
+            saveSaleCashierForCurrentOrder(orderIdText);
+            const result = originalCompleteOrder.apply(this, arguments);
+            setTimeout(() => {
+              injectCashierIntoSalesHistory();
+              if (typeof window.triggerCloudPush === 'function') window.triggerCloudPush();
+            }, 80);
+            return result;
+          };
+          wrappedCompleteOrder._cashierHooked = true;
+          window.completeOrder = wrappedCompleteOrder;
+        }
+      }
+      function bindDialogRoleButtons() {
+        const btnOwner = document.getElementById('btnDialogOwner');
+        const btnStaff = document.getElementById('btnDialogStaff');
+        if (btnOwner && !btnOwner.dataset.bound) {
+          btnOwner.dataset.bound = '1';
+          btnOwner.addEventListener('click', () => window.selectRoleFromDialog('owner'));
+        }
+        if (btnStaff && !btnStaff.dataset.bound) {
+          btnStaff.dataset.bound = '1';
+          btnStaff.addEventListener('click', () => window.selectRoleFromDialog('staff'));
+        }
+      }
+      function initRoleSystem() {
+        if (!localStorage.getItem(ROLE_STORAGE_KEY)) {
+          localStorage.setItem(ROLE_STORAGE_KEY, 'owner');
+        }
+        if (!localStorage.getItem(CASHIER_STORAGE_KEY)) {
+          localStorage.setItem(CASHIER_STORAGE_KEY, getUiRole() === 'owner' ? 'ပိုင်ရှင်' : 'ဝန်ထမ်း ၁');
+        }
+        bindDialogRoleButtons();
+        bindOwnerPinControls();
+        openRoleDialogEveryVisit();
+        applyRoleUI(getUiRole());
+        applyShopBranding();
+        hookCompleteOrderForCashier();
+        injectCashierIntoSalesHistory();
+        observeReceiptAndHistory();
+        const grid = document.getElementById('productsGrid');
+        if (grid && typeof MutationObserver !== 'undefined') {
+          const observer = new MutationObserver(() => {
+            hideStaffRestrictedButtons();
+          });
+          observer.observe(grid, { childList: true, subtree: true });
+        }
+      }
+      window.addEventListener('pageshow', () => {
+        bindDialogRoleButtons();
+        bindOwnerPinControls();
+        openRoleDialogEveryVisit();
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          window.showEntryRoleDialog();
+        }
+      });
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initRoleSystem);
+      } else {
+        initRoleSystem();
+      }
+    })();
+  </script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+    const firebaseConfig = {
+      apiKey: "AIzaSyBvH8mLhzqdKRgZtgXdlXqNCGwbH_RC4Pw",
+      authDomain: "kmt-pos.firebaseapp.com",
+      projectId: "kmt-pos",
+      storageBucket: "kmt-pos.firebasestorage.app",
+      messagingSenderId: "850602795214",
+      appId: "1:850602795214:web:ac9838361fee7630c2b09f",
+      measurementId: "G-S3F0PBKHVY"
+    };
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+    let unsubscribeSync = null;
+    let isApplyingCloudData = false;
+    const SYNCABLE_KEYS = [
+      "kmt_pos_shop_name",
+      "kmt_pos_cashier_name",
+      "kmt_pos_sale_cashiers",
+      "kmt_pos_products",
+      "kmt_pos_sales",
+      "kmt_pos_purchases",
+      "products",
+      "sales",
+      "purchases"
+    ];
+    getRedirectResult(auth).catch(() => {});
+    function updateSyncBadge(text) {
+      const el = document.getElementById("syncStatus");
+      const banner = document.getElementById("cloudAccountBanner");
+      if (el) el.textContent = text;
+      if (banner && auth.currentUser) {
+        banner.textContent = (auth.currentUser.email || auth.currentUser.displayName) + " • " + text;
+      } else if (banner) {
+        banner.textContent = text;
+      }
+    }
+    function collectLocalStorageSnapshot() {
+      const data = {};
+      for (const key of SYNCABLE_KEYS) {
+        const val = localStorage.getItem(key);
+        if (val !== null && val.length < 350000) {
+          data[key] = val;
+        }
+      }
+      return data;
+    }
+    function applyCloudSnapshotToLocal(cloudData) {
+      if (!cloudData || !cloudData.storage) return;
+      isApplyingCloudData = true;
+      try {
+        for (const [key, val] of Object.entries(cloudData.storage)) {
+          if (typeof val === "string") {
+            localStorage.setItem(key, val);
+          }
+        }
+        const nameEl = document.getElementById("headerShopName");
+        if (nameEl && cloudData.storage.kmt_pos_shop_name) {
+          nameEl.textContent = cloudData.storage.kmt_pos_shop_name;
+        }
+        const cashierInput = document.getElementById("cashierNameInput");
+        if (cashierInput && cloudData.storage.kmt_pos_cashier_name && document.activeElement !== cashierInput) {
+          cashierInput.value = cloudData.storage.kmt_pos_cashier_name;
+        }
+        if (typeof window.renderProducts === "function") window.renderProducts();
+        if (typeof window.renderSalesHistory === "function") window.renderSalesHistory();
+        if (typeof window.renderPurchaseHistory === "function") window.renderPurchaseHistory();
+      } finally {
+        isApplyingCloudData = false;
+      }
+    }
+    async function pushSnapshotToCloud(uid) {
+      if (isApplyingCloudData) return;
+      try {
+        await setDoc(
+          doc(db, "kmt_pos_users", uid),
+          {
+            updatedAt: Date.now(),
+            storage: collectLocalStorageSnapshot()
+          },
+          { merge: true }
+        );
+        updateSyncBadge("Cloud Synced");
+      } catch (e) {
+        updateSyncBadge("Sync Error");
+      }
+    }
+    window.triggerCloudPush = function () {
+      const user = auth.currentUser;
+      if (user && !isApplyingCloudData) {
+        pushSnapshotToCloud(user.uid);
+      }
+    };
+    function startCloudListener(uid) {
+      if (unsubscribeSync) unsubscribeSync();
+      const userDocRef = doc(db, "kmt_pos_users", uid);
+      unsubscribeSync = onSnapshot(userDocRef, (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data();
+        applyCloudSnapshotToLocal(data);
+        updateSyncBadge("Live Sync");
+      });
+    }
+    window.googleLoginPos = async function () {
+      try {
+        updateSyncBadge("Signing in...");
+        await signInWithPopup(auth, googleProvider);
+      } catch (err) {
+        if (err && (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment")) {
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        }
+        updateSyncBadge("Login Failed");
+      }
+    };
+    window.googleLogoutPos = async function () {
+      try {
+        if (unsubscribeSync) unsubscribeSync();
+        await signOut(auth);
+        updateSyncBadge("Local Mode");
+      } catch (err) {
+        alert("Logout Error: " + err.message);
+      }
+    };
+    window.syncAllFromCloud = async function () {
+      const user = auth.currentUser;
+      if (!user) {
+        alert("Cloud Sync သုံးရန် Google Login ဝင်ထားရပါမည်။");
+        return;
+      }
+      updateSyncBadge("Syncing...");
+      const snap = await getDoc(doc(db, "kmt_pos_users", user.uid));
+      if (snap.exists()) {
+        applyCloudSnapshotToLocal(snap.data());
+      }
+      await pushSnapshotToCloud(user.uid);
+    };
+    onAuthStateChanged(auth, async (user) => {
+      const authSection = document.getElementById("firebaseAuthSection");
+      const quickBtn = document.getElementById("btnQuickLogin");
+      if (user) {
+        if (quickBtn) {
+          quickBtn.textContent = "Logout (" + (user.displayName || "Account") + ")";
+          quickBtn.onclick = window.googleLogoutPos;
+        }
+        if (authSection) {
+          authSection.innerHTML =
+            '<div style="font-size:12px;color:#0f172a;word-break:break-all;">Google: <strong>' +
+            (user.email || user.displayName) +
+            '</strong></div>' +
+            '<button onclick="googleLogoutPos()">Google Logout ထွက်မည်</button>';
+        }
+        startCloudListener(user.uid);
+        await pushSnapshotToCloud(user.uid);
+      } else {
+        if (quickBtn) {
+          quickBtn.textContent = "Google Login";
+          quickBtn.onclick = window.googleLoginPos;
+        }
+        if (unsubscribeSync) {
+          unsubscribeSync();
+          unsubscribeSync = null;
+        }
+        if (authSection) {
+          authSection.innerHTML =
+            '<button class="btn-primary" onclick="googleLoginPos()">Google ဖြင့် Login ဝင်မည်</button>';
+        }
+        updateSyncBadge("Local Mode");
+      }
+    });
+  </script>
+</body>
+</html>
